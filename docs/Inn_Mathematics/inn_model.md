@@ -43,7 +43,7 @@ Two profound simplifications happen immediately:
 Next, we cross our set partitions with a discrete, totally ordered timeline $(T, \le)$ bounded by horizon $H = [t_{\min}, t_{\max})$. Following Allen’s Interval Algebra (`Allen, 1983`), every stay and maintenance window is modeled as a **half-open interval**:
 
 
-$$\mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}$$
+  $$\mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}$$
 
 
 Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ($[10, 15)$) and an incoming guest checking in on day $15$ ($[15, 18)$) meet cleanly at $t = 15$ with zero overlap.
@@ -69,15 +69,13 @@ Implication does not manufacture new data—it uncovers relationships already la
 * **Stratified Amenity Universe & Room Types Without Counters:** We partition the master amenity catalog into fixed room fixtures and purchasable offerings ($U_{\text{amen}} = U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$). Each room $r \in U_R$ maps via a type fiber $\kappa(r)$ to a `RoomType` product of fixed amenity sets:
 
 
-$$\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$$
+  $$\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$$
 
 Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
 
 * **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}$) owned by the `Inn`. Membership in `:Booked` implies an active hold backed by a booking transaction, while $T_{\mathrm{ancillary}}$ captures both room-associated add-ons ($\mathrm{room\_opt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\mathrm{room\_opt} = \emptyset$):
 
-$$
-\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}
-$$
+  $$\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}$$
 
 * **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ($\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$) across the property.
 * **Discrete Stays Over In-Place Mutation:** Stays are immutable mathematical intervals. If a guest extends their stay, it is never handled by stretching an existing slice—it is a discrete new booking $[e, e_{\text{new}})$ that must independently satisfy every FOL rule.
@@ -106,9 +104,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
 * **The `:Ready` Gate (Housekeeping Boundary — Gate 2):** Individual rooms carry a four-state operational fiber $\sigma(r) \in \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}$. Housekeeping can run whatever internal cleaning and inspection workflow it likes; the reservation engine only enforces one boundary implication at check-in:
 
-$$
-\mathrm{check\_in}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}
-$$
+  $$\mathrm{check\_in}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}$$
 
 * **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ($\mathcal{P}_S : H \to \text{Part}_3(U_S)$) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
    

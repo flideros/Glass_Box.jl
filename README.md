@@ -132,5 +132,3 @@ Glass_Box/
 * **Phase 2: Structural Fill** *(Next)* — Discrete half-open interval algebra (`Interval.jl`), exhaustive disjoint partitions (`Partition.jl`), multisets (`Bags.jl`), and executable algebraic structures (`Categories.jl`).
 * **Phase 3: Reinforcement** — Catamorphism (`cata`) reporting folds, provenance semiring polynomial projections, and transactional recovery pipelines.
 * **Phase 4: Domain Algebras** — Closed operational algebras (beginning with the Inn / Hospitality model in `docs/Inn_Mathematics/`).
-# Glass_Box
-# Glass_Box
