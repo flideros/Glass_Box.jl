@@ -140,7 +140,7 @@ $$
 
 * **Sheaf Overlay & Spatio-Temporal Monoids ($\oplus$ and $\otimes$):**
 
-  * **Yield & Discount Leakage Overlay:** Overlaying $\mathcal{P}_{\mathrm{price}}$ onto $B(t)$ across $[T_1, T_2)$ evaluates theoretical rack value against actual settled cash in $T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}}$ without polluting operational state.
+    * **Yield & Discount Leakage Overlay:** Overlaying $\mathcal{P}_{\mathrm{price}}$ onto $B(t)$ across $[T_1, T_2)$ evaluates theoretical rack value against actual settled cash in $T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}}$ without polluting operational state.
 
   * **Spatial Portfolio Pullback ($\Sigma_A \oplus \Sigma_B$):** Merges disjoint properties ($U_{R,A} \cap U_{R,B} = \emptyset$) across matching horizons into one `RegionalHospitalityGroup` object.
 
