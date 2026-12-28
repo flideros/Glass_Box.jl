@@ -42,7 +42,9 @@ Two profound simplifications happen immediately:
 
 Next, we cross our set partitions with a discrete, totally ordered timeline $(T, \le)$ bounded by horizon $H = [t_{\min}, t_{\max})$. Following Allen’s Interval Algebra (`Allen, 1983`), every stay and maintenance window is modeled as a **half-open interval**:
 
-$$\mathcal{I}_H = \bigl\{ [s, e) \subset T \;\big\vert{}\; t_{\min} \le s < e \le t_{\max} \bigr\}$$
+
+$$\mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}$$
+
 
 Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ($[10, 15)$) and an incoming guest checking in on day $15$ ($[15, 18)$) meet cleanly at $t = 15$ with zero overlap.
 
@@ -66,14 +68,18 @@ Implication does not manufacture new data—it uncovers relationships already la
 
 * **Stratified Amenity Universe & Room Types Without Counters:** We partition the master amenity catalog into fixed room fixtures and purchasable offerings ($U_{\text{amen}} = U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$). Each room $r \in U_R$ maps via a type fiber $\kappa(r)$ to a `RoomType` product of fixed amenity sets:
 
-  $$\tau = \bigl(\text{Beds}_\tau,\; \text{Bath}_\tau,\; \text{Kitchen}_\tau,\; \text{Access}_\tau,\; \text{Tech}_\tau\bigr)$$
 
-  Where $\text{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King, 1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\text{Beds}_{\kappa(r)}$—no separate integer columns needed.
-* **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\text{bookings}} \sqcup T_{\text{ancillary}} \sqcup T_{\text{maintenance}} \sqcup T_{\text{purchases}} \sqcup T_{\text{payroll}}$) owned by the `Inn`. Membership in `:Booked` *implies* an active hold backed by a booking transaction, while $T_{\text{ancillary}}$ captures both room-associated add-ons ($\text{room\_opt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\text{room\_opt} = \emptyset$):
+$$\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$$
 
-  $$\forall t \in H,\quad B(t) = \bigcup_{\text{tx} \in T_{\text{bookings}}^{\text{active}}(t)} \text{tx}.S_{\text{rooms}}$$
+Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
 
-* **Payer vs. Occupant Separation:** `T_bookings` records *who paid* (allowing one corporate payer to fund five rooms), while `GuestPartition` ($\mathcal{P}_G : H \to \text{Part}_4(U_G)$) tracks *individual room occupants* assigned at check-in—preserving an exact 1-to-1 bijection ($\lvert B(t) \rvert = \lvert G_{\text{res}}(t) \rvert + \lvert G_{\text{in}}(t) \rvert$) across the property.
+* **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}$) owned by the `Inn`. Membership in `:Booked` implies an active hold backed by a booking transaction, while $T_{\mathrm{ancillary}}$ captures both room-associated add-ons ($\mathrm{room\_opt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\mathrm{room\_opt} = \emptyset$):
+
+$$
+\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}
+$$
+
+* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ($\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$) across the property.
 * **Discrete Stays Over In-Place Mutation:** Stays are immutable mathematical intervals. If a guest extends their stay, it is never handled by stretching an existing slice—it is a discrete new booking $[e, e_{\text{new}})$ that must independently satisfy every FOL rule.
 
 ### How the Mathematical Universe Stacks Together
@@ -83,7 +89,7 @@ Putting these pieces side by side reveals a strict **three-tier fiber-bundle hie
 ![Inn Domain Mathematical Universe](diagrams/inn_mathematical_universe.png)
 
 * **Tier 1 — Subgrade Base Spaces, Temporal Horizon & Local Fibers (`Phase 1`):** At the bottom sit our pairwise-disjoint base universes—physical rooms ($U_R$), guests ($U_G$), opaque staff identifiers ($U_S$), and stratified amenities ($U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$)—alongside the discrete timeline horizon $H = [t_{\min}, t_{\max})$ generating $\mathcal{I}_H$. Each local fiber sits directly beneath the base set it equips: `RoomType` products ($\kappa$) and operational readiness states ($\sigma$) attach straight to $U_R$, while role, clearance, and budgetary rate fibers ($\rho, \text{auth}, w$) attach straight to $U_S$.
-* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\text{price}}$) and stratified `TransactionSet` ($\mathcal{T}$).
+* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\mathrm{price}}$) and stratified `TransactionSet` ($\mathcal{T}$).
 * **Tier 3 — Composite `Inn` Aggregate ($\Sigma$), Sheaf Overlay & Spatio-Temporal Monoids ($\oplus, \otimes$):** At the top, the `Inn` aggregate binds these structures through First-Order Logic boundary implications and our room–guest bijection $\alpha$, overlays pricing slices for yield analysis without polluting core operations, merges multiple properties spatially via pullback ($\Sigma_A \oplus \Sigma_B$), and glues bounded fiscal epochs temporally ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) so live memory stays capped while any multi-year combination can be assembled on demand.
 
 ---
@@ -94,19 +100,21 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
 ![Inn Universe Context Map and Logical Boundary Gates](diagrams/inn_boundaries.png)
 
-1. **Federated Pricing Universe & Sheaf Overlay (`Gate 1A`):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($\Omega_{\text{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\text{amen}})$) crossed with $\mathcal{I}_H$. It prices both room stays ($R_j \neq \emptyset$) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ($\Sigma_{\text{price}} \times_H \Sigma$) for yield and discount-leakage analysis:
+* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$) crossed with $\mathcal{I}_H$. It prices both room stays ($R_j \neq \emptyset$) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ($\Sigma_{\mathrm{price}} \times_H \Sigma$) for yield and discount-leakage analysis:
 
 ![Federated Pricing Universe and Sheaf Overlay](diagrams/pricing_overlay.png)
 
-2. **The `:Ready` Gate (Housekeeping Boundary — `Gate 2`):** Individual rooms carry a four-state operational fiber $\sigma(r) \in \{\text{:Ready}, \text{:CheckedIn}, \text{:DueOut}, \text{:Dirty}\}$. Housekeeping can run whatever internal cleaning and inspection workflow it likes; the reservation engine only enforces one boundary implication at check-in:
+* **The `:Ready` Gate (Housekeeping Boundary — Gate 2):** Individual rooms carry a four-state operational fiber $\sigma(r) \in \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}$. Housekeeping can run whatever internal cleaning and inspection workflow it likes; the reservation engine only enforces one boundary implication at check-in:
 
-   $$\text{check\_in}(g, r, e, t) \implies r \in B(t) \;\land\; g \in G_{\text{res}}(t) \;\land\; \sigma(r) = \text{:Ready}$$
+$$
+\mathrm{check\_in}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}
+$$
 
-3. **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ($\mathcal{P}_S : H \to \text{Part}_3(U_S)$) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
+* **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ($\mathcal{P}_S : H \to \text{Part}_3(U_S)$) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
    
   $$\rho(e) = \mathrm{Training} \implies \left(\mathrm{exec}(a, e, m, t) \iff e, m \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(m)\right)$$
 
-4. **Atomic Crisis Recovery (`place_out_of_order!`):** Watch what happens when a pipe bursts in Room 102 across $[12, 16)$ while guest `G88` is booked there. Instead of triggering an asynchronous microservice saga, a single higher-order morphism (`Eilenberg, 1974`) executes four coupled steps atomically—or rolls back cleanly with an exact FOL violation:
+* **Atomic Crisis Recovery (`place_out_of_order!`):** Watch what happens when a pipe bursts in Room 102 across $[12, 16)$ while guest `G88` is booked there. Instead of triggering an asynchronous microservice saga, a single higher-order morphism (`Eilenberg, 1974`) executes four coupled steps atomically—or rolls back cleanly with an exact FOL violation:
    * Verifies `R102` is not currently occupied ($\sigma(\text{R102}) \notin \{\text{:CheckedIn}, \text{:DueOut}\}$), moves $\text{R102} \Rightarrow O([12, 16))$, and sets **$\sigma'(\text{R102}) = \text{:Dirty}$** (ensuring `R102` cannot accidentally be checked into once repairs finish until housekeeping clears `:Dirty -> :Ready`).
    * Intersects available rooms across $[12, 16)$ matching `R102`'s bed and accessibility sets ($\kappa(\text{R102}) \subseteq \kappa(r_{\text{new}})$), finding `R105`.
    * Transfers $\text{R105} : A \Rightarrow B$, rebinds guest `G88` in $\alpha'$, and emits four linked tokens into an append-only **Causal Provenance Ledger** (`Green et al., 2007`) citing the governing mathematical axioms.
