@@ -1,154 +1,189 @@
-# Making Double-Bookings Mathematically Impossible: Modeling an Inn Like a Civil Engineer
+# Inn Domain Mathematical Specification
 
-**Author’s Note:** Before pouring a single cubic yard of concrete on a job site, a civil engineer grades the subgrade, establishes explicit boundary conditions, and verifies the load paths. In software engineering, we usually do the exact opposite—we build database tables and user interfaces first and patch business rules on top with scattered `if` statements. This post is an open architectural primer exploring what happens when we invert that process: modeling a 100-room inn as a pure, self-contained mathematical object before writing a line of production code.
+## Tier 1: Subgrade Base Spaces, Temporal Horizon & Local Fibers
 
----
-
-## Inverting the Site Development Lifecycle
-
-In civil site development, a disciplined project follows an unmistakable sequence: you start with boundary surveys and geotechnical studies to establish what the land can bear, translate those constraints into preliminary engineering and a Basis of Design, lock down agency permits and utility tie-in gates so external systems meet at clean boundaries, and maintain strict project records, submittals, and as-built logs so every decision is traceable years later.
-
-Software engineering routinely inverts that entire development lifecycle. Teams spin up database tables and UI screens on Day 1, skip the mathematical Basis of Design, let external concerns bleed across every boundary, and bolt on logging as an afterthought. The result is endless "change orders"—scattered `if` statements, database locks, and defensive validators needed just to keep a simple system from corrupting itself:
-
-* Relational tables (`rooms`, `bookings`, `guests`, `staff`) riddled with three-valued SQL `NULL` logic that breaks the Law of the Excluded Middle ($P \lor \neg P$).
-* Overlapping date queries (`WHERE check_in < @end AND check_out > @start`), row locks, and cached `available_rooms` counters that inevitably drift out of sync.
-* An explosion of compound status strings (`BOOKED_PENDING_PAYMENT`, `DIRTY_UNINSPECTED`, `OUT_OF_ORDER_HOLD`) scattered across controllers and UI forms.
-* Fragile asynchronous sagas whenever real life intervenes—such as a burst pipe forcing you to take an occupied room offline and relocate a guest.
-
-Why do we accept so much active plumbing to model a finite set of rooms across time? What if the domain model itself is the mathematics—making double-bookings, lost rooms, and invalid operational states structurally impossible to construct?
-
----
-
-## Step One: Capacity Is a Set Partition, Not a Counter
-
-The first mistake in traditional inventory systems is storing capacity as a mutable integer (`available_rooms = 48`). Integers have no memory of which rooms are free, no built-in conservation law, and no protection against drifting out of sync with individual room records.
-
-Instead, let $U_R$ be the finite, immutable universe of physical rooms owned by the inn (`Halmos, 1960`). At any instant $t$, the property’s rooms are divided into a 3-way set partition $\mathcal{P}_R(t) = (A(t), B(t), O(t))$ representing `Available`, `Booked`, and `OutOfOrder`:
-
-$$
-\forall t \in H,\quad A(t) \cap B(t) = \emptyset,\quad A(t) \cap O(t) = \emptyset,\quad B(t) \cap O(t) = \emptyset
-$$
-
-$$
-\forall t \in H,\quad A(t) \sqcup B(t) \sqcup O(t) = U_R
-$$
-
-Two profound simplifications happen immediately:
-
-* **Conservation by Construction:** Rooms are never created or destroyed—every operational move is a set difference ($\setminus$) paired with a set union ($\cup$). A room cannot be double-booked because $A(t)$ and $B(t)$ are strictly disjoint.
-* **Capacity Is Derived, Never Stored:** We never maintain a counter field. Total physical capacity is $\lvert U_R \rvert$, while true sellable capacity at instant $t$ emerges automatically by excluding maintenance holds:
-
-$$
-\mathrm{SellableCapacity}(t) = \lvert U_R \setminus O(t) \rvert = \lvert A(t) \rvert + \lvert B(t) \rvert
-$$
-
----
-
-## Step Two: Slicing Time With Half-Open Intervals
-
-Next, we cross our set partitions with a discrete, totally ordered timeline $(T, \le)$ bounded by horizon $H = [t_{\min}, t_{\max})$. Following Allen’s Interval Algebra (`Allen, 1983`), every stay and maintenance window is modeled as a half-open interval:
+* **Temporal Horizon & Half-Open Interval Algebra (`Allen, 1983`):** Let $(T, \le)$ be a discrete totally ordered timeline bounded by $H = [t_{\min}, t_{\max})$. It generates the algebra of half-open intervals:
 
 $$
 \mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}
 $$
 
-Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$) eliminates off-by-one boundary bugs completely: a guest checking out on day 15 ($[10, 15)$) and an incoming guest checking in on day 15 ($[15, 18)$) meet cleanly at $t = 15$ with zero overlap.
+* **Pairwise-Disjoint Base Universes & Attached Local Fibers (`Halmos, 1960`):** Each local fiber equips its base universe directly ($\pi : E \to B$). Geometrically bounded local bundles (such as fixtures inside a single room) operate as open-ended finite sets, while expandable epoch-indexed carrier universes ($U_R, U_G, U_S$) map onto dense index structures:
 
-### Timeline Chiseling and Set-Intersection Availability
+  * **Stratified Amenity Universe ($U_{\mathrm{amen}}$):** Partitioned into fixed structural room amenities and purchasable add-ons / direct hotel offerings:
 
-![Timeline Chiseling and Set-Intersection Availability](timeline_chiseling.png)
+    $$
+    U_{\mathrm{amen}} = U_{\mathrm{amen}}^{\mathrm{fixed}} \sqcup U_{\mathrm{amen}}^{\mathrm{purch}}
+    $$
 
-Rather than materializing a 36,500-row calendar grid (100 rooms $\times$ 365 days), the schedule behaves as a piecewise-constant sheaf (`Mac Lane & Moerdijk, 1992`). It splits the horizon only at event boundaries (`check_in` and `check_out`) and automatically coalesces adjacent slices whenever their partition sets are identical.
+    * $U_{\mathrm{amen}}^{\mathrm{fixed}}$: Permanent room fixtures (`Beds`, `Bath`, `Kitchen`, `Access`, `Tech`) equipping `RoomType`.
+    * $U_{\mathrm{amen}}^{\mathrm{purch}}$: Purchasable room add-ons (e.g., `:RollawayBed`, `:Crib`, `:PetFee`) and standalone hotel offerings (e.g., `:SpaPass`, `:ParkingPass`, `:BreakfastVoucher`).
 
-When a guest searches for a continuous multi-day stay across $W = [s, e)$, we do not run loops or SQL overlap queries. We simply take the set intersection of the `:Available` sets across every elementary slice $I_k \subseteq W$:
+  * **Room Base Space ($U_R$, unit `:Rooms`) & Local Fibers:**
+
+    * **RoomType Product ($\kappa : U_R \to \mathrm{RoomType}$):** Each room type $\tau$ is a Cartesian product of finite subsets drawn from $U_{\mathrm{amen}}^{\mathrm{fixed}}$:
+
+      $$
+      \tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)
+      $$
+
+      * **Derived Sleeping Capacity:** $\mathrm{sleepCap}(r) = \sum_{b \in \mathrm{Beds}_{\kappa(r)}} \mathrm{cap}(\mathrm{kind}(b))$
+      * **Derived Bed Breakdown:** $\mathrm{beds}(r) = \{ k \mapsto \lvert \{b \in \mathrm{Beds}_{\kappa(r)} \mid \mathrm{kind}(b) = k\} \rvert \}$
+
+    * **Room Operational Fiber ($\sigma : U_R \to S_{\mathrm{room}}$):** Maps every room to its physical readiness state:
+
+      $$
+      S_{\mathrm{room}} = \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}
+      $$
+
+  * **Guest Base Space ($U_G$, unit `:Guests`):** Finite set of guest / occupant slots paired bijectively with occupied rooms.
+
+  * **Staff Base Space ($U_S$, unit `:Staff` — zero PII) & Local Fiber:**
+    * **Role Fiber ($\rho : U_S \to S_{\mathrm{role}}$):** $S_{\mathrm{role}} = \{ \mathrm{:FrontDesk}, \mathrm{:Housekeeping}, \mathrm{:Maintenance}, \mathrm{:Training} \}$
+    * **Authorization Fiber ($\mathrm{auth} : U_S \to \mathcal{P}(S_{\mathrm{auth}})$):** $S_{\mathrm{auth}} = \{ \mathrm{:CheckInGuest}, \mathrm{:MarkRoomReady}, \mathrm{:PlaceOutOfOrder}, \mathrm{:OverrideBilling} \}$
+    * **Budgetary Role Rate ($w : S_{\mathrm{role}} \to \mathbb{R}_{\ge 0}$):** Standard hourly rate per role.
+
+---
+
+## Tier 2: Temporal Partitions, Pricing & Stratified Transactions (`Interval × PartitionSet`)
+
+* **PricingUniverse Product Partition ($\mathcal{P}_{\mathrm{price}}$ — Federated Universe $\Sigma_{\mathrm{price}}$):** Operates over the shared timeline $H$ as a piecewise-constant partition over room subsets and amenity bundles $\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$, equipped with valuation functional $\pi_{\mathrm{rate}} : \Omega_{\mathrm{price}} \times \mathcal{I}_H \to \mathbb{R}_{\ge 0}$:
 
 $$
-\mathrm{AvailableAcross}([s, e)) = \bigcap_{I_k \subseteq [s, e)} A(I_k)
+\forall t \in H,\quad C_1(t) \sqcup C_2(t) \sqcup \cdots \sqcup C_m(t) = \Omega_{\mathrm{price}}(t)
 $$
 
-If a room is booked or out of order for even a single day inside $[s, e)$, it vanishes from the intersection automatically. Better still, an entire 100-room inn over a full 365-day year fits inside under 2 MB of RAM (~200 KB using integer bitsets)—living comfortably inside CPU cache.
+  * **Room-Bound Pricing ($R_j \neq \emptyset$):** Prices room subsets $R_j \subseteq U_R$ bundled with fixed or purchasable amenities $M_j \subseteq U_{\mathrm{amen}}$.
+  * **Direct Hotel Sales Pricing ($R_j = \emptyset$):** Prices standalone purchasable amenities $(\emptyset, M_j)$ with $M_j \subseteq U_{\mathrm{amen}}^{\mathrm{purch}}$ across $I_k$.
+
+* **RoomPartition ($\mathcal{P}_R : H \to \mathrm{Part}_3(U_R)$):** Piecewise-constant step function (`Mac Lane & Moerdijk, 1992`) mapping elementary slices $I_k \subset H$ to $(A(t), B(t), O(t))$ (`Available`, `Booked`, `OutOfOrder`):
+
+$$
+\forall t \in H,\quad A(t) \sqcup B(t) \sqcup O(t) = U_R
+$$
+
+  * **Initial Commissioning Boundary Condition ($t_{\min}$):** Every newly onboarded or constructed room initializes out of service in `:Dirty` readiness state, requiring an explicit commissioning transition before entering sellable inventory:
+
+    $$
+    O(t_{\min}) = U_R,\quad A(t_{\min}) = \emptyset,\quad B(t_{\min}) = \emptyset,\quad \forall r \in U_R,\; \sigma_{t_{\min}}(r) = \mathrm{:Dirty}
+    $$
+
+  * **Sellable Capacity at $t$:**
+
+    $$
+    \lvert U_R \setminus O(t) \rvert = \lvert A(t) \rvert + \lvert B(t) \rvert
+    $$
+
+  * **Continuous Availability over $[s, e)$:**
+
+    $$
+    \bigcap_{I_k \subseteq [s, e)} A(I_k)
+    $$
+
+* **GuestPartition ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$):**
+
+$$
+\forall t \in H,\quad G_{\mathrm{free}}(t) \sqcup G_{\mathrm{res}}(t) \sqcup G_{\mathrm{in}}(t) \sqcup G_{\mathrm{disp}}(t) = U_G
+$$
+
+* **StaffPartition ($\mathcal{P}_S : H \to \mathrm{Part}_3(U_S)$):**
+
+$$
+\forall t \in H,\quad S_{\mathrm{on}}(t) \sqcup S_{\mathrm{off}}(t) \sqcup S_{\mathrm{vac}}(t) = U_S
+$$
+
+  * **Operational Labor Cost over $[T_1, T_2)$:**
+
+    $$
+    \mathrm{Cost}_{\mathrm{ops}}([T_1, T_2)) = \sum_{I_k \subseteq [T_1, T_2)} (e_k - s_k) \sum_{e \in S_{\mathrm{on}}(I_k)} w(\rho(e))
+    $$
+
+* **Stratified TransactionSet ($\mathcal{T}$):** Separates discrete financial, ancillary, and asset events from continuous temporal slices:
+
+$$
+\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}
+$$
 
 ---
 
-## Step Three: Preferring Logical Implication Over State Explosion
+## Tier 3: Composite Inn Aggregate ($\Sigma$), Sheaf Overlay & Portfolio Pullback ($\Sigma_1 \oplus \Sigma_2$)
 
-In imperative software, every new business nuance tempts developers to invent new enum values or nullable columns (`:BookedPendingPayment`, `is_held`, `num_queens`, `is_dirty`). In this model, we resist inventing new state labels and instead rely on orthogonal sets connected by First-Order Logic (`FOL`) implications.
+The Inn Aggregate $\Sigma$ binds Tiers 1 and 2 via a bijective stay assignment $\alpha \subset U_G \times \mathcal{I}_H \times U_R$ and nine First-Order Logic coupling implications (`Eilenberg, 1974`):
 
-Implication does not manufacture new data—it uncovers relationships already latent in existing sets:
+* **Room–Guest Conservation:**
 
-* **Stratified Amenity Universe & Room Types Without Counters:** We partition the master amenity catalog into fixed room fixtures and purchasable offerings ($U_{\mathrm{amen}} = U_{\mathrm{amen}}^{\mathrm{fixed}} \sqcup U_{\mathrm{amen}}^{\mathrm{purch}}$). Each room $r \in U_R$ maps via a type fiber $\kappa(r)$ to a `RoomType` product of fixed amenity sets:
+$$
+\forall t \in H,\quad \lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert
+$$
 
-  $$\tau = (\mathrm{Beds}_\tau,\; \mathrm{Bath}_\tau,\; \mathrm{Kitchen}_\tau,\; \mathrm{Access}_\tau,\; \mathrm{Tech}_\tau)$$
+* **Commercial Hold Implication:**
 
-  Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
+$$
+\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}
+$$
 
-* **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}$) owned by the `Inn`. Membership in `:Booked` implies an active hold backed by a booking transaction, while $T_{\mathrm{ancillary}}$ captures both room-associated add-ons ($\mathrm{roomOpt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\mathrm{roomOpt} = \emptyset$):
+* **No Double-Booking:**
 
-  $$\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}$$
+$$
+\forall (g_1, W_1, r_1), (g_2, W_2, r_2) \in \alpha,\quad (r_1 = r_2 \land W_1 \cap W_2 \neq \emptyset) \implies g_1 = g_2
+$$
 
-* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ($\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$) across the property.
+* **Check-In & Commissioning Readiness Gates:**
 
-* **Discrete Stays Over In-Place Mutation:** Stays are immutable mathematical intervals. If a guest extends their stay, it is never handled by stretching an existing slice—it is a discrete new booking $[e, e_{\mathrm{new}})$ that must independently satisfy every `FOL` rule.
+$$
+\mathrm{checkIn}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}
+$$
 
----
+$$
+\mathrm{commissionRoom}(r, e, t) \implies r \in O(t) \land \sigma(r) = \mathrm{:Dirty} \land \mathrm{:MarkRoomReady} \in \mathrm{auth}(e) \land \sigma'(r) = \mathrm{:Ready} \land r \in A'(t)
+$$
 
-## How the Mathematical Universe Stacks Together
+* **Maintenance Safety & Dirty Postcondition:**
 
-Putting these pieces side by side reveals a strict three-tier fiber-bundle hierarchy—where every higher-level business concept rests directly on proven set-theoretic foundations below it:
+$$
+\forall r \in U_R,\quad r \in O(t) \implies \sigma(r) \notin \{ \mathrm{:CheckedIn}, \mathrm{:DueOut} \}
+$$
 
-![Inn Domain Mathematical Universe](inn_mathematical_universe.png)
+$$
+\mathrm{placeOutOfOrder}(r, W) \implies \sigma'(r) = \mathrm{:Dirty}
+$$
 
-* **Tier 1 — Subgrade Base Spaces, Temporal Horizon & Local Fibers (Phase 1):** At the bottom sit our pairwise-disjoint base universes—physical rooms ($U_R$), guests ($U_G$), opaque staff identifiers ($U_S$), and stratified amenities ($U_{\mathrm{amen}}^{\mathrm{fixed}} \sqcup U_{\mathrm{amen}}^{\mathrm{purch}}$)—alongside the discrete timeline horizon $H = [t_{\min}, t_{\max})$ generating $\mathcal{I}_H$. Each local fiber sits directly beneath the base set it equips: `RoomType` products ($\kappa$) and operational readiness states ($\sigma$) attach straight to $U_R$, while role, clearance, and budgetary rate fibers ($\rho, \mathrm{auth}, w$) attach straight to $U_S$.
-* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\mathrm{price}}$) and stratified `TransactionSet` ($\mathcal{T}$).
-* **Tier 3 — Composite Inn Aggregate ($\Sigma$), Sheaf Overlay & Spatio-Temporal Monoids ($\oplus, \otimes$):** At the top, the `Inn` aggregate binds these structures through First-Order Logic boundary implications and our room–guest bijection $\alpha$, overlays pricing slices for yield analysis without polluting core operations, merges multiple properties spatially via pullback ($\Sigma_A \oplus \Sigma_B$), and glues bounded fiscal epochs temporally ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) so live memory stays capped while any multi-year combination can be assembled on demand.
+* **Staff Authorization Gate:**
 
----
+$$
+\mathrm{exec}(a, e, t) \implies e \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(e)
+$$
 
-## Decoupled Boundary Gates & Atomic Disruption Recovery
+* **Trainee Supervision Implication ($\rho(e) = \mathrm{:Training}$):**
 
-A real inn does not exist in a vacuum—it interacts with pricing engines, housekeeping workflows, payment gateways, and HR/Payroll systems. Instead of absorbing external complexity into our core set algebra, we model strictly up to explicit mathematical boundary gates:
+$$
+\rho(e) = \mathrm{:Training} \implies \left(\mathrm{exec}(a, e, m, t) \iff e, m \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(m)\right)
+$$
 
-![Inn Universe Context Map and Logical Boundary Gates](inn_context_map.png)
+* **Pricing Amenity Coverage Implication ($\Sigma_{\mathrm{price}}$):** A room $r$ only qualifies for a room-bound pricing cell $(R_j, M_j)$ if it belongs to $R_j$ and its fixed room amenities plus any purchased add-ons cover $M_j$:
 
-* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$) crossed with $\mathcal{I}_H$. It prices both room stays ($R_j \neq \emptyset$) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ($\Sigma_{\mathrm{price}} \times_H \Sigma$) for yield and discount-leakage analysis:
+$$
+(r, M_j) \in \Omega_{\mathrm{price}} \land R_j \neq \emptyset \implies r \in R_j \land M_j \subseteq \left(\mathrm{Amenities}_{\kappa(r)} \cup M_{\mathrm{purch}}(r)\right)
+$$
 
-  ![Federated Pricing Universe and Sheaf Overlay](federated_pricing_sheaf.png)
+* **Unique Room-Bound Ancillary Transaction Implication ($T_{\mathrm{ancillary}}$):** An ancillary purchase tied to room $r$ across window $W$ implies a unique active guest stay in $\alpha$ (whereas standalone hotel sales carry $\mathrm{roomOpt} = \emptyset$):
 
-* **The `:Ready` Gate (Housekeeping Boundary — Gate 2):** Individual rooms carry a four-state operational fiber $\sigma(r) \in \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}$. Housekeeping can run whatever internal cleaning and inspection workflow it likes; the reservation engine only enforces one boundary implication at check-in:
+$$
+\mathrm{tx} \in T_{\mathrm{ancillary}} \land \mathrm{tx}.\mathrm{roomOpt} = \{r\} \implies \exists!\, g \in U_G,\; (g, W, r) \in \alpha
+$$
 
-  $$\mathrm{checkIn}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}$$
+* **Sheaf Overlay & Spatio-Temporal Monoids ($\oplus$ and $\otimes$):**
 
-* **Privacy-by-Design Staff & Training Gates (HR Boundary — Gate 3):** `StaffPartition` ($\mathcal{P}_S : H \to \mathrm{Part}_3(U_S)$) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e), \mathrm{auth}(e)$) via `FOL` implication, including co-signing supervision for trainees:
+  * **Yield & Discount Leakage Overlay:** Overlaying $\mathcal{P}_{\mathrm{price}}$ onto $B(t)$ across $[T_1, T_2)$ evaluates theoretical rack value against actual settled cash in $T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}}$ without polluting operational state.
 
-  $$\rho(e) = \mathrm{:Training} \implies \left(\mathrm{exec}(a, e, m, t) \iff e, m \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(m)\right)$$
+  * **Spatial Portfolio Pullback ($\Sigma_A \oplus \Sigma_B$):** Merges disjoint properties ($U_{R,A} \cap U_{R,B} = \emptyset$) across matching horizons into one `RegionalHospitalityGroup` object.
 
-* **Atomic Crisis Recovery (`place_out_of_order!`):** Watch what happens when a pipe bursts in Room 102 across $[12, 16)$ while guest `G88` is booked there. Instead of triggering an asynchronous microservice saga, a single higher-order morphism (`Eilenberg, 1974`) executes four coupled steps atomically—or rolls back cleanly with an exact `FOL` violation:
-  1. Verifies `R102` is not currently occupied ($\sigma(\mathrm{R102}) \notin \{ \mathrm{:CheckedIn}, \mathrm{:DueOut} \}$), moves $\mathrm{R102} \Rightarrow O([12, 16))$, and sets $\sigma'(\mathrm{R102}) = \mathrm{:Dirty}$ (ensuring `R102` cannot accidentally be checked into once repairs finish until housekeeping clears `:Dirty -> :Ready`).
-  2. Intersects available rooms across $[12, 16)$ matching `R102`'s bed and accessibility sets ($\kappa(\mathrm{R102}) \subseteq \kappa(r_{\mathrm{new}})$), finding `R105`.
-  3. Transfers $\mathrm{R105} : A \Rightarrow B$, rebinds guest `G88` in $\alpha'$, and emits four linked tokens into an append-only Causal Provenance Ledger (`Green et al., 2007`) citing the governing mathematical axioms.
+  * **Temporal Epoch Gluing ($\Sigma_{H_1} \otimes \Sigma_{H_2}$):** Partitions multi-year operation into bounded fiscal epochs ($H_{\mathrm{total}} = H_1 \sqcup H_2 \sqcup \cdots \sqcup H_n$, keeping at most a trailing year in live RAM) and glues adjacent epochs $\Sigma_1 = \mathrm{Inn}([t_1, t_2))$ and $\Sigma_2 = \mathrm{Inn}([t_2, t_3))$ whenever their boundary states match at the seam $t_2$:
 
-![Atomic Disruption Recovery Morphism](atomic_disruption_recovery.png)
+    $$
+    \mathrm{BoundaryMatch}(\Sigma_1, \Sigma_2, t_2) \iff \lim_{t \to t_2^-} \mathcal{P}_R^{(1)}(t) = \mathcal{P}_R^{(2)}(t_2) \land \sigma^{(1)}(t_2^-) = \sigma^{(2)}(t_2)
+    $$
 
----
+    *(Non-contiguous epochs—such as comparing Q4 across three separate years—gather via direct sum $\bigoplus_{k \in S} \Sigma_{H_k}$ for multi-period `cata` analytics.)*
 
-## Derived Intelligence: Accounting, Economics & Asset Life for Free
-
-Because the `Inn` unifies temporal utilization, stratified transactions, asset amenity sets, and role-based labor valuation ($w : S_{\mathrm{role}} \to \mathbb{R}_{\ge 0}$) in one cache-resident structure, financial and engineering reports emerge as pure read-only folds (`cata`) with zero extra database tables:
-
-* **Accrual P&L & Deferred Revenue:** Half-open stay intervals prorate earned revenue ($\lvert W_{\mathrm{stay}} \cap [T_1, T_2) \rvert / \lvert W_{\mathrm{stay}} \rvert$) versus unearned liability automatically, alongside standalone ancillary sales from $T_{\mathrm{ancillary}}$.
-* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ($\Delta = \mathrm{Cost}_{\mathrm{actual}} - \mathrm{Cost}_{\mathrm{attended}}$) without exposing individual wages.
-* **Asset Remaining Useful Life (RUL):** Folding `:Booked` room-nights since an asset's installation token in $T_{\mathrm{purchases}}$ measures true service life against design life—predicting mattress or HVAC replacements before failures occur.
-* **Bounded Memory & Spatio-Temporal Aggregation ($\oplus$ and $\otimes$):** Partitioning operations into discrete fiscal epochs ($H_1 \sqcup H_2 \sqcup \cdots \sqcup H_n$) keeps at most a trailing year in active RAM (~2 MB), while Tier 3 glues adjacent epochs ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) across matching boundary seams or combines multiple properties ($\Sigma_A \oplus \Sigma_B$) on demand for multi-year RUL and portfolio P&L reports.
-
----
-
-## Open Questions Before Pouring the Concrete
-
-Right now, the subgrade forms are prepped and graded—not poured. Before translating this Basis of Design into a runnable Julia micro-kernel (built on a First-Order Logic and Set Theory subgrade with zero-cost provenance toggling), I invite critique from across disciplines:
-
-* **To Database & Systems Engineers:** If an entire 100-room, 365-day operational model fits in ~2 MB of immutable RAM backed by an append-only causal ledger, where do you see hidden operational bottlenecks compared to traditional SQL/ORM stacks?
-* **To Mathematicians & Formal-Methods Practitioners:** Does modeling the `Inn` as a product of piecewise-constant interval sheaves coupled via `FOL` implications capture every conservation invariant cleanly—or what edge cases would you challenge before locking in the axioms?
-* **To DDD & AI Architects:** As more teams wire autonomous AI agents into live business systems, how valuable is an un-bypassable mathematical referee that rejects hallucinated or rule-breaking actions at the kernel boundary?
-
-In Part 2, I’ll share the underlying 5-phase Julia architecture—from the First-Order Logic subgrade up to a self-configuring UI—and run a live chaos bot and AI concierge against this exact specification.
-
+  * *Epoch Closure Rule:* Every transaction interval obeys $W_{\mathrm{stay}} \subseteq H_k$; stays crossing an epoch seam $t_{\mathrm{seam}}$ partition at purchase time into contiguous epoch-local transactions ($[s, t_{\mathrm{seam}})$ in $H_1$ and $[t_{\mathrm{seam}}, e)$ in $H_2$), aggregated on the guest receipt.
