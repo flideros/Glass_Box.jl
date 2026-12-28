@@ -10,31 +10,15 @@ $$
 
 * **Pairwise-Disjoint Base Universes & Attached Local Fibers (`Halmos, 1960`):** Each local fiber equips its base universe directly ($\pi : E \to B$). Geometrically bounded local bundles (such as fixtures inside a single room) operate as open-ended finite sets, while expandable epoch-indexed carrier universes ($U_R, U_G, U_S$) map onto dense index structures:
 
-  * **Stratified Amenity Universe ($U_{\mathrm{amen}}$):** Partitioned into fixed structural room amenities and purchasable add-ons / direct hotel offerings:
-
-    $$
-    U_{\mathrm{amen}} = U_{\mathrm{amen}}^{\mathrm{fixed}} \sqcup U_{\mathrm{amen}}^{\mathrm{purch}}
-    $$
-
+  * **Stratified Amenity Universe ($U_{\mathrm{amen}}$):** Partitioned into fixed structural room amenities and purchasable add-ons / direct hotel offerings: $U_{\mathrm{amen}} = U_{\mathrm{amen}}^{\mathrm{fixed}} \sqcup U_{\mathrm{amen}}^{\mathrm{purch}}$
     * $U_{\mathrm{amen}}^{\mathrm{fixed}}$: Permanent room fixtures (`Beds`, `Bath`, `Kitchen`, `Access`, `Tech`) equipping `RoomType`.
     * $U_{\mathrm{amen}}^{\mathrm{purch}}$: Purchasable room add-ons (e.g., `:RollawayBed`, `:Crib`, `:PetFee`) and standalone hotel offerings (e.g., `:SpaPass`, `:ParkingPass`, `:BreakfastVoucher`).
 
   * **Room Base Space ($U_R$, unit `:Rooms`) & Local Fibers:**
-
-    * **RoomType Product ($\kappa : U_R \to \mathrm{RoomType}$):** Each room type $\tau$ is a Cartesian product of finite subsets drawn from $U_{\mathrm{amen}}^{\mathrm{fixed}}$:
-
-      $$
-      \tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)
-      $$
-
+    * **RoomType Product ($\kappa : U_R \to \mathrm{RoomType}$):** Each room type $\tau$ is a Cartesian product of finite subsets drawn from $U_{\mathrm{amen}}^{\mathrm{fixed}}$: $\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$
       * **Derived Sleeping Capacity:** $\mathrm{sleepCap}(r) = \sum_{b \in \mathrm{Beds}_{\kappa(r)}} \mathrm{cap}(\mathrm{kind}(b))$
       * **Derived Bed Breakdown:** $\mathrm{beds}(r) = \{ k \mapsto \lvert \{b \in \mathrm{Beds}_{\kappa(r)} \mid \mathrm{kind}(b) = k\} \rvert \}$
-
-    * **Room Operational Fiber ($\sigma : U_R \to S_{\mathrm{room}}$):** Maps every room to its physical readiness state:
-
-      $$
-      S_{\mathrm{room}} = \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}
-      $$
+    * **Room Operational Fiber ($\sigma : U_R \to S_{\mathrm{room}}$):** Maps every room to its physical readiness state: $S_{\mathrm{room}} = \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}$
 
   * **Guest Base Space ($U_G$, unit `:Guests`):** Finite set of guest / occupant slots paired bijectively with occupied rooms.
 
@@ -62,23 +46,9 @@ $$
 \forall t \in H,\quad A(t) \sqcup B(t) \sqcup O(t) = U_R
 $$
 
-  * **Initial Commissioning Boundary Condition ($t_{\min}$):** Every newly onboarded or constructed room initializes out of service in `:Dirty` readiness state, requiring an explicit commissioning transition before entering sellable inventory:
-
-    $$
-    O(t_{\min}) = U_R,\quad A(t_{\min}) = \emptyset,\quad B(t_{\min}) = \emptyset,\quad \forall r \in U_R,\; \sigma_{t_{\min}}(r) = \mathrm{:Dirty}
-    $$
-
-  * **Sellable Capacity at $t$:**
-
-    $$
-    \lvert U_R \setminus O(t) \rvert = \lvert A(t) \rvert + \lvert B(t) \rvert
-    $$
-
-  * **Continuous Availability over $[s, e)$:**
-
-    $$
-    \bigcap_{I_k \subseteq [s, e)} A(I_k)
-    $$
+  * **Initial Commissioning Boundary Condition ($t_{\min}$):** Every newly onboarded or constructed room initializes out of service in `:Dirty` readiness state, requiring an explicit commissioning transition before entering sellable inventory: $O(t_{\min}) = U_R,\; A(t_{\min}) = \emptyset,\; B(t_{\min}) = \emptyset,\; \forall r \in U_R,\; \sigma_{t_{\min}}(r) = \mathrm{:Dirty}$
+  * **Sellable Capacity at $t$:** $\lvert U_R \setminus O(t) \rvert = \lvert A(t) \rvert + \lvert B(t) \rvert$
+  * **Continuous Availability over $[s, e)$:** $\bigcap_{I_k \subseteq [s, e)} A(I_k)$
 
 * **GuestPartition ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$):**
 
@@ -92,11 +62,7 @@ $$
 \forall t \in H,\quad S_{\mathrm{on}}(t) \sqcup S_{\mathrm{off}}(t) \sqcup S_{\mathrm{vac}}(t) = U_S
 $$
 
-  * **Operational Labor Cost over $[T_1, T_2)$:**
-
-    $$
-    \mathrm{Cost}_{\mathrm{ops}}([T_1, T_2)) = \sum_{I_k \subseteq [T_1, T_2)} (e_k - s_k) \sum_{e \in S_{\mathrm{on}}(I_k)} w(\rho(e))
-    $$
+  * **Operational Labor Cost over $[T_1, T_2)$:** $\mathrm{Cost}_{\mathrm{ops}}([T_1, T_2)) = \sum_{I_k \subseteq [T_1, T_2)} (e_k - s_k) \sum_{e \in S_{\mathrm{on}}(I_k)} w(\rho(e))$
 
 * **Stratified TransactionSet ($\mathcal{T}$):** Separates discrete financial, ancillary, and asset events from continuous temporal slices:
 
@@ -178,12 +144,6 @@ $$
 
   * **Spatial Portfolio Pullback ($\Sigma_A \oplus \Sigma_B$):** Merges disjoint properties ($U_{R,A} \cap U_{R,B} = \emptyset$) across matching horizons into one `RegionalHospitalityGroup` object.
 
-  * **Temporal Epoch Gluing ($\Sigma_{H_1} \otimes \Sigma_{H_2}$):** Partitions multi-year operation into bounded fiscal epochs ($H_{\mathrm{total}} = H_1 \sqcup H_2 \sqcup \cdots \sqcup H_n$, keeping at most a trailing year in live RAM) and glues adjacent epochs $\Sigma_1 = \mathrm{Inn}([t_1, t_2))$ and $\Sigma_2 = \mathrm{Inn}([t_2, t_3))$ whenever their boundary states match at the seam $t_2$:
+  * **Temporal Epoch Gluing ($\Sigma_{H_1} \otimes \Sigma_{H_2}$):** Partitions multi-year operation into bounded fiscal epochs ($H_{\mathrm{total}} = H_1 \sqcup H_2 \sqcup \cdots \sqcup H_n$, keeping at most a trailing year in live RAM) and glues adjacent epochs $\Sigma_1 = \mathrm{Inn}([t_1, t_2))$ and $\Sigma_2 = \mathrm{Inn}([t_2, t_3))$ whenever their boundary states match at the seam $t_2$: $\mathrm{BoundaryMatch}(\Sigma_1, \Sigma_2, t_2) \iff \lim_{t \to t_2^-} \mathcal{P}_R^{(1)}(t) = \mathcal{P}_R^{(2)}(t_2) \land \sigma^{(1)}(t_2^-) = \sigma^{(2)}(t_2)$ *(Non-contiguous epochs—such as comparing Q4 across three separate years—gather via direct sum $\bigoplus_{k \in S} \Sigma_{H_k}$ for multi-period `cata` analytics.)*
 
-    $$
-    \mathrm{BoundaryMatch}(\Sigma_1, \Sigma_2, t_2) \iff \lim_{t \to t_2^-} \mathcal{P}_R^{(1)}(t) = \mathcal{P}_R^{(2)}(t_2) \land \sigma^{(1)}(t_2^-) = \sigma^{(2)}(t_2)
-    $$
-
-    *(Non-contiguous epochs—such as comparing Q4 across three separate years—gather via direct sum $\bigoplus_{k \in S} \Sigma_{H_k}$ for multi-period `cata` analytics.)*
-
-  * *Epoch Closure Rule:* Every transaction interval obeys $W_{\mathrm{stay}} \subseteq H_k$; stays crossing an epoch seam $t_{\mathrm{seam}}$ partition at purchase time into contiguous epoch-local transactions ($[s, t_{\mathrm{seam}})$ in $H_1$ and $[t_{\mathrm{seam}}, e)$ in $H_2$), aggregated on the guest receipt.
+  * **Epoch Closure Rule:** Every transaction interval obeys $W_{\mathrm{stay}} \subseteq H_k$; stays crossing an epoch seam $t_{\mathrm{seam}}$ partition at purchase time into contiguous epoch-local transactions ($[s, t_{\mathrm{seam}})$ in $H_1$ and $[t_{\mathrm{seam}}, e)$ in $H_2$), aggregated on the guest receipt.
