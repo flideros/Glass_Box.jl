@@ -1,0 +1,135 @@
+# Glass_Box
+
+*Glass_Box* is a symbolic domain kernel written in Julia. Instead of scattering business rules across mutable records and bolted-on audit logs, it models operational domains as **sets**, **external attribute projections (fibers)**, **two-valued first-order logic (`FOL`)**, and an **append-only causal provenance ledger**.
+
+Every state transition must pass its formal logical invariants before committing—and every operation emits an immutable `ProvenanceToken` carrying the exact formula evaluated, its causal parent chain, and any counterexample witness if a check fails.
+
+![Symbolic Domain Kernel & Executable Domain Algebras](docs/diagrams/kernel_architecture.png)
+
+---
+
+## Current Milestone: `Phase 1 — Subgrade` (`208 / 208` Passing Tests)
+
+`Phase 1: Subgrade` is self-contained, domain-agnostic, and ready to use as an open foundation for custom domain models, formal methods exploration, or higher-order mathematical extensions (`Phase 2: Structural Fill` and beyond).
+
+### Core Modules (`src/subgrade/`)
+
+| Module            | Role |
+| :--- | :---------------- |
+| **`Provenance.jl`** | Append-only causal DAG (`ActiveLedger`), zero-allocation speculative mode (`NullLedger`), UTC chronology verification (`verify_dag`), `NDJSON` round-trip replay (`export_ndjson` / `import_ndjson`), and the Three-Track Railroad (`Valid`, `Warning`, `Violation`). **Zero internal dependencies** (uses only `Dates` and `JSON`) and can be dropped directly into any Julia codebase. |
+| **`CivicSet.jl`**   | Decoupled ZFC set algebra (`AbstractCivicSet{T}`) with compile-time Holy Traits (`IsFinite`, `IsCountable`), unified extensional equality (`==` / `hash`), and 5 representations: `FiniteCivicSet`, `BitCivicSet`, `PredicateSet`, `InfiniteGeneratorSet`, and zero-copy `CompositeCivicSet`. |
+| **`CivicFiber.jl`** | External attribute projections (`AbstractCivicFiber{B, V}`) keeping base elements immutable: `ConstantFiber` (with copy-on-write auto-promotion), `IndexedFiber`, `DictFiber`, `DerivedFiber`, `PiecewiseFiber`, and `RestrictedFiber`. |
+| **`FOL.jl`**        | Two-valued First-Order Logic AST (`true` / `false`, no `NULL` drift) providing symbolic notation rendering (`render`), dependency introspection (`free_vars`), capture-avoiding α-renaming `substitute`, bounded quantifiers (`∀`, `∃`, single-pass `∃!`), and recursive single- and multi-variable counterexample extraction (`find_counterexample`). |
+
+---
+
+## Quickstart
+
+Clone the repository and run the verification suite (`208` unit, boundary, and adversarial tests) from the project root:
+
+```bash
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --project=. test/runtests.jl
+```
+
+### Run the Operational & Stress Showcases (`sandbox/`)
+
+```bash
+# Domain Showcases
+julia --project=. sandbox/nut_packaging_demo.jl
+julia --project=. sandbox/medical_surgical_showcase.jl
+
+# Subgrade Matrix & Stress Benchmarks
+julia --project=. sandbox/set_combinatorics_stress.jl
+julia --project=. sandbox/fiber_stress_test.jl
+julia --project=. sandbox/fol_stress_test.jl
+```
+
+---
+
+## Minimal Example
+
+```julia
+include("src/GlassBox.jl")
+using .GlassBox
+
+ledger = ActiveLedger(:ShiftAudit)
+t0 = record!(ledger; source=:BoundaryGate, operation=:init, signage="U_Rooms = {R101, R102}")
+
+# 1. Carrier universe & external status fiber
+U_Rooms = [:R101, :R102]
+status0 = ConstantFiber{Symbol, Symbol}(:Dirty; label="status")
+status  = promote_indexed(status0, U_Rooms, :R101, :Ready; ledger=ledger, parents=[t0]).value
+
+# 2. First-order invariant: ∀r ∈ Booked.(status(r) = Ready)
+booked = FiniteCivicSet([:R101, :R102]; label="Booked")
+law    = ForAllFormula(:r, :Booked, EqualityAtom(FuncTerm(:status, VarTerm(:r)), ConstTerm(:Ready)))
+
+# 3. Proof-carrying evaluation halts on Violation with exact witness & causal trail
+res = evaluate_with_ledger(law, (Booked=booked, status=status, Ready=:Ready);
+                           ledger=ledger, parents=[t0], note="Pre-check-in readiness gate")
+
+println(res)
+# => Violation(:FOLInvariantViolation, "Pre-check-in readiness gate (counterexample: r = R102)" | Rule: ∀r ∈ Booked.(status(r) = Ready) | Token #3)
+
+println(lineage_trail(ledger, res.token_id))
+```
+
+---
+
+## Documentation Index (`docs/`)
+
+### Subgrade Architecture & API
+* **[Subgrade Architecture & Scaling Contracts](docs/subgrade_architecture.md)** — Core invariants, practical sizing bounds, and upstream contracts for building higher-order layers on top of Phase 1.
+* **[Subgrade API Reference](docs/subgrade_api_reference.md)** — One-page index of all exported types and functions across `Provenance.jl`, `CivicSet.jl`, `CivicFiber.jl`, and `FOL.jl`.
+
+### Showcases & Stress Benchmarks
+* **[Elk Grove Nut Sorting & QA Kernel](docs/showcases/elk_grove_nut_kernel.md)** — Exact `Rational{Int}` (`ℚ`) unit economics, sanitation fiber promotion, silo-reserve warnings, and USDA moisture violation witnesses.
+* **[Regional Surgical Suite & Shift Operations](docs/showcases/surgical_suite_ops.md)** — Multi-universe `CompositeCivicSet` + `PiecewiseFiber` routing, bijective room proofs, `∃!` anesthesiologist checks, single- and multi-variable counterexamples, and 8-step causal lineage trees.
+* **[Subgrade Stress Benchmarks](docs/showcases/subgrade_stress_notes.md)** — `5 × 5` set trait matrix (`100` operator paths), 6-fiber promotion stress tests, and 16-connective `FOL` substitution & counterexample verification.
+
+### Target Domain Blueprint (`Phase 2–4`: Hospitality / Inn Model)
+* **[Inn Mathematical Foundations](docs/Inn_Mathematics/inn_mathematics.md)** — The 13 abstract algebra, topological, categorical, and logical structures motivating the higher-order layers.
+* **[Inn Domain Model](docs/Inn_Mathematics/inn_model.md)** — Time-indexed partitions, half-open interval topology, and availability sheaf intersections.
+* **[Inn System Specification](docs/Inn_Mathematics/inn_spec.md)** — Operational invariants, state transitions, and anti-corruption boundary gates.
+
+---
+
+## Repository Structure
+
+```text
+Glass_Box/
+├─ Project.toml
+├─ src/
+│  ├─ GlassBox.jl                # Module wrapper
+│  └─ subgrade/
+│     ├─ Provenance.jl           # Causal DAG & railroad
+│     ├─ CivicSet.jl             # ZFC sets & traits
+│     ├─ CivicFiber.jl           # External fibers
+│     └─ FOL.jl                  # Two-valued FOL AST
+├─ test/
+│  ├─ runtests.jl
+│  └─ subgrade_tests.jl          # 208 tests
+├─ sandbox/
+│  ├─ nut_packaging_demo.jl      # Nut sorting & ℚ margins
+│  ├─ medical_surgical_showcase.jl # Surgical suite DAG
+│  ├─ set_combinatorics_stress.jl  # 5×5 set matrix
+│  ├─ fiber_stress_test.jl       # 6-fiber stress test
+│  └─ fol_stress_test.jl         # FOL & witness stress
+└─ docs/
+   ├─ subgrade_architecture.md   # Architecture & bounds
+   ├─ subgrade_api_reference.md  # API reference
+   ├─ diagrams/                  # PNGs & plot scripts
+   ├─ showcases/                 # Showcase walkthroughs
+   └─ Inn_Mathematics/           # Phase 2–4 blueprint
+```
+
+---
+
+## Roadmap
+
+* **Phase 1: Subgrade** *(Complete)* — `Provenance.jl`, `CivicSet.jl`, `CivicFiber.jl`, `FOL.jl` (`208 / 208` tests).
+* **Phase 2: Structural Fill** *(Next)* — Discrete half-open interval algebra (`Interval.jl`), exhaustive disjoint partitions (`Partition.jl`), multisets (`Bags.jl`), and executable algebraic structures (`Categories.jl`).
+* **Phase 3: Reinforcement** — Catamorphism (`cata`) reporting folds, provenance semiring polynomial projections, and transactional recovery pipelines.
+* **Phase 4: Domain Algebras** — Closed operational algebras (beginning with the Inn / Hospitality model in `docs/Inn_Mathematics/`).
+# Glass_Box
