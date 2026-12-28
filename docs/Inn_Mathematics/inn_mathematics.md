@@ -145,8 +145,10 @@ $$
 $$
 
 $$
-\mathrm{place\_out\_of\_order}(r, W) \implies \sigma'(r) = \mathrm{:Dirty}
+\mathrm{placeOutOfOrder}(r, W) \implies \sigma'(r) = \mathrm{:Dirty}
 $$
+
+
 
 * **Staff Authorization Gate:**
 
