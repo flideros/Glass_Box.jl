@@ -21,7 +21,7 @@ Rather than storing status flags and dollar values inside mutable row objects, t
   * `U_Lines` (`BitCivicSet{Symbol}`): `{:LINE_A_ROAST, :LINE_B_BULK, :LINE_C_POUCH}`
 * **Zero-Copy Plant Audit Scope (`CompositeCivicSet`):** Joins all three typed universes (`ElkGrovePlantScope(children=3)`, `10` distinct entities) without boxing elements or duplicating storage.
 * **Copy-On-Write Sanitation Fiber (`ConstantFiber` $\to$ `IndexedFiber`):** `line_qa` initializes uniformly as `:WashdownRequired` (`ConstantFiber`) and promotes via `promote_indexed` and `set_fiber` as lines pass swab QA (`:LINE_A_ROAST` and `:LINE_B_BULK` become `:AllergenCleared`, while `:LINE_C_POUCH` remains `:WashdownRequired`).
-* **Exact Rational Economics ($\mathbb{Q}$):** `sku_price`, `pkg_cost`, and `raw_cost_lb` (`320//100`) are stored as `Rational{Int}` fibers. `net_margin_lb` is a `DerivedFiber` (`sku -> sku_price(sku) - pkg_cost(sku) - raw_cost_lb`) yielding exact fractions (`11/5`, `13/20`, `17/10`) with zero IEEE-754 floating-point drift.
+* **Exact Rational Economics ($\mathbb{Q}$):** `sku_price`, `pkg_cost`, and `raw_cost_lb` (`320/100`) are stored as `Rational{Int}` fibers. `net_margin_lb` is a `DerivedFiber` (`sku -> sku_price(sku) - pkg_cost(sku) - raw_cost_lb`) yielding exact fractions (`11/5`, `13/20`, `17/10`) with zero IEEE-754 floating-point drift.
 
 ---
 
@@ -41,12 +41,12 @@ All three run-level gates execute in parallel and merge via **variadic `combine_
 ## Execution Trace: Two Contrasting Production Runs
 
 ### Run 1: Almond Retail + Bulk on Cleared Lines A & B (`Warning`)
-* **Input:** `42,000 lbs` allocated from `:LOT_ALM_NP23` (`50,000 lbs` available, `46//1000` moisture) across `:LINE_A_ROAST` and `:LINE_B_BULK`.
-* **Outcome:** All three hard `FOL` gates pass (`Valid`). Inside `and_then`, the kernel calculates exact total profit (`70700//1` = `$70,700.00`) and blended margin (`101//60` $/lb), then detects that remaining silo reserve is `(50_000 - 42_000) // 50_000 = 8 // 50` (`16.0% < 20%` target).
+* **Input:** `42,000 lbs` allocated from `:LOT_ALM_NP23` (`50,000 lbs` available, `46/1000` moisture) across `:LINE_A_ROAST` and `:LINE_B_BULK`.
+* **Outcome:** All three hard `FOL` gates pass (`Valid`). Inside `and_then`, the kernel calculates exact total profit (`70700/1` = `$70,700.00`) and blended margin (`101/60` $/lb), then detects that remaining silo reserve is `(50_000 - 42_000) / 50_000 = 8 / 50` (`16.0% < 20%` target).
 * **Result:** Commits state on the **`Warning`** track (`Token #11`, `warnings=[:LowSiloReserve]`), preserving the advisory flag without blocking valid production.
 
 ### Run 2: High-Moisture Pistachio Lot on Uncleared Line C (`Violation`)
-* **Input:** `10,000 lbs` from `:LOT_PIST_KERMAN` (`54//1000` moisture > `50//1000` USDA limit) routed to `:LINE_C_POUCH` (`:WashdownRequired`).
+* **Input:** `10,000 lbs` from `:LOT_PIST_KERMAN` (`54/1000` moisture > `50/1000` USDA limit) routed to `:LINE_C_POUCH` (`:WashdownRequired`).
 * **Outcome:** `qc_moisture_law` fails immediately (`Token #12`, `Violation(:MoistureSpecViolation)`) with counterexample `x = LOT_PIST_KERMAN`, and `sanitation_law` independently records `Violation(:AllergenContaminationRisk)` (`Token #13`, `counterexample: l = LINE_C_POUCH`).
 * **Result:** `combine_results` halts on the **`Violation`** track—zero inventory is deducted, and `lineage_trail(ledger, 12)` traces the failure directly back to `Step 1` (`BoundaryGate.register_lots`, `Token #1`).
 
