@@ -69,7 +69,9 @@ Implication does not manufacture new data—it uncovers relationships already la
 * **Stratified Amenity Universe & Room Types Without Counters:** We partition the master amenity catalog into fixed room fixtures and purchasable offerings ($U_{\text{amen}} = U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$). Each room $r \in U_R$ maps via a type fiber $\kappa(r)$ to a `RoomType` product of fixed amenity sets:
 
 
-  $$\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$$
+```math
+\(\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)\)
+```
 
 Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
 
