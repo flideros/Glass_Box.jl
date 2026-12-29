@@ -29,10 +29,10 @@ Rather than storing status flags and dollar values inside mutable row objects, t
 
 Before any production run can allocate inventory, four `FOL` invariants must evaluate to `true` under `evaluate_with_ledger`:
 
-1. **USDA Moisture Spec:** $`\forall x \in \text{CandidateLots}.(\text{le\_max\_moisture}(\text{moisture\_pct}(x), 50//1000))`$
+1. **USDA Moisture Spec:** $`\forall x \in \text{CandidateLots}.(\text{le\_max\_moisture}(\text{moisture\_pct}(x), 50/1000))`$
 2. **Allergen Sanitation Gate:** $\forall l \in \text{AssignedLines}.(\text{line\_qa}(l) = \text{AllergenCleared})$
 3. **1-to-1 Line Routing Bijection:** `bijective_formula(:route_line, :ActiveOrders, :ClearedLines)`
-4. **Unique QA Supervisor Assignment:** $\forall o \in \text{ActiveOrders}.(\exists! \text{sup} \in \text{QASupervisors}.(\text{order\_sup}(o) = \text{sup}))$
+4. **Unique QA Supervisor Assignment:** $`\forall o \in \text{ActiveOrders}.(\exists! \text{sup} \in \text{QASupervisors}.(\text{order\_sup}(o) = \text{sup}))`$
 
 All three run-level gates execute in parallel and merge via **variadic `combine_results(r_moist, r_sanit, r_sup)`**, which chains into the silo-reserve and profit step via `and_then`.
 

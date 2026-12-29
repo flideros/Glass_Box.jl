@@ -30,8 +30,8 @@ Instead of mutable scheduling records, the kernel composes **five set representa
 Three `FOL` invariants govern every surgical schedule:
 
 1. **1-to-1 Bijective Room Assignment:** `bijective_formula(:assigned_or, :ActiveCases, :SterileORs)`
-2. **Unique Lead Anesthesiologist per Case ($\exists!$):** $\forall c \in \text{ActiveCases}.(\exists! \text{doc} \in \text{Anesthesiologists}.(\text{lead\_anest}(c) = \text{doc}))$
-3. **Sterile Suite Pre-Condition:** $\forall c \in \text{ActiveCases}.(\text{status}(\text{assigned\_or}(c)) = \text{SterileReady})$
+2. **Unique Lead Anesthesiologist per Case ($\exists!$):** $`\forall c \in \text{ActiveCases}.(\exists! \text{doc} \in \text{Anesthesiologists}.(\text{lead\_anest}(c) = \text{doc}))`$
+3. **Sterile Suite Pre-Condition:** $`\forall c \in \text{ActiveCases}.(\text{status}(\text{assigned\_or}(c)) = \text{SterileReady})`$
 
 ---
 
