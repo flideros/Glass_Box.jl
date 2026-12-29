@@ -73,7 +73,7 @@ Implication does not manufacture new data—it uncovers relationships already la
 \tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)
 ```
 
-Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$ —no separate integer columns needed.
+Where $`\mathrm{Beds}_\tau`$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$ —no separate integer columns needed.
 
 * **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}$) owned by the `Inn`. Membership in `:Booked` implies an active hold backed by a booking transaction, while $T_{\mathrm{ancillary}}$ captures both room-associated add-ons ($\mathrm{room\_opt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\mathrm{room\_opt} = \emptyset$):
 
@@ -89,7 +89,7 @@ Putting these pieces side by side reveals a strict **three-tier fiber-bundle hie
 ![Inn Domain Mathematical Universe](diagrams/inn_mathematical_universe.png)
 
 * **Tier 1 — Subgrade Base Spaces, Temporal Horizon & Local Fibers (`Phase 1`):** At the bottom sit our pairwise-disjoint base universes—physical rooms ($U_R$), guests ($U_G$), opaque staff identifiers ($U_S$), and stratified amenities ($U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$)—alongside the discrete timeline horizon $H = [t_{\min}, t_{\max})$ generating $\mathcal{I}_H$. Each local fiber sits directly beneath the base set it equips: `RoomType` products ($\kappa$) and operational readiness states ($\sigma$) attach straight to $U_R$, while role, clearance, and budgetary rate fibers ($\rho, \text{auth}, w$) attach straight to $U_S$.
-* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\mathrm{price}}$) and stratified `TransactionSet` ( $\mathcal{T}$ ).
+* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $`\mathcal{I}_H`$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($`\mathcal{P}_{\mathrm{price}}`$) and stratified `TransactionSet` ( $\mathcal{T}$ ).
 * **Tier 3 — Composite `Inn` Aggregate ($\Sigma$), Sheaf Overlay & Spatio-Temporal Monoids ($\oplus, \otimes$):** At the top, the `Inn` aggregate binds these structures through First-Order Logic boundary implications and our room–guest bijection $\alpha$, overlays pricing slices for yield analysis without polluting core operations, merges multiple properties spatially via pullback ($\Sigma_A \oplus \Sigma_B$), and glues bounded fiscal epochs temporally ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) so live memory stays capped while any multi-year combination can be assembled on demand.
 
 ---
@@ -108,13 +108,13 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
   $$\mathrm{check\_in}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}$$
 
-* **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ( $\mathcal{P}_S : H \to \text{Part}_3(U_S)$ ) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
+* **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ( $\mathcal{P}_S : H \to \text{Part}_3(U_S)$ ) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $`\text{auth}(e)`$) via FOL implication, including co-signing supervision for trainees:
    
   $$\rho(e) = \mathrm{Training} \implies \left(\mathrm{exec}(a, e, m, t) \iff e, m \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(m)\right)$$
 
 * **Atomic Crisis Recovery (`place_out_of_order!`):** Watch what happens when a pipe bursts in Room 102 across $[12, 16)$ while guest `G88` is booked there. Instead of triggering an asynchronous microservice saga, a single higher-order morphism (`Eilenberg, 1974`) executes four coupled steps atomically—or rolls back cleanly with an exact FOL violation:
    * Verifies `R102` is not currently occupied ($\sigma(\text{R102}) \notin \{\text{:CheckedIn}, \text{:DueOut}\}$), moves $\text{R102} \Rightarrow O([12, 16))$, and sets **$\sigma'(\text{R102}) = \text{:Dirty}$** (ensuring `R102` cannot accidentally be checked into once repairs finish until housekeeping clears `:Dirty -> :Ready`).
-   * Intersects available rooms across $[12, 16)$ matching `R102`'s bed and accessibility sets ($\kappa(\text{R102}) \subseteq \kappa(r_{\text{new}})$), finding `R105`.
+   * Intersects available rooms across $[12, 16)$ matching `R102`'s bed and accessibility sets ($`\kappa(\text{R102}) \subseteq \kappa(r_{\text{new}})`$), finding `R105`.
    * Transfers $\text{R105} : A \Rightarrow B$, rebinds guest `G88` in $\alpha'$, and emits four linked tokens into an append-only **Causal Provenance Ledger** (`Green et al., 2007`) citing the governing mathematical axioms.
 
 ![Atomic Disruption Recovery Morphism](diagrams/disruption_recovery.png)
