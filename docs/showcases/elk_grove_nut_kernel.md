@@ -21,7 +21,7 @@ Rather than storing status flags and dollar values inside mutable row objects, t
   * `U_Lines` (`BitCivicSet{Symbol}`): `{:LINE_A_ROAST, :LINE_B_BULK, :LINE_C_POUCH}`
 * **Zero-Copy Plant Audit Scope (`CompositeCivicSet`):** Joins all three typed universes (`ElkGrovePlantScope(children=3)`, `10` distinct entities) without boxing elements or duplicating storage.
 * **Copy-On-Write Sanitation Fiber (`ConstantFiber` $\to$ `IndexedFiber`):** `line_qa` initializes uniformly as `:WashdownRequired` (`ConstantFiber`) and promotes via `promote_indexed` and `set_fiber` as lines pass swab QA (`:LINE_A_ROAST` and `:LINE_B_BULK` become `:AllergenCleared`, while `:LINE_C_POUCH` remains `:WashdownRequired`).
-* **Exact Rational Economics ($\mathbb{Q}$):** `sku_price`, `pkg_cost`, and `raw_cost_lb` (`320//100`) are stored as `Rational{Int}` fibers. `net_margin_lb` is a `DerivedFiber` (`sku -> sku_price(sku) - pkg_cost(sku) - raw_cost_lb`) yielding exact fractions (`11//5`, `13//20`, `17//10`) with zero IEEE-754 floating-point drift.
+* **Exact Rational Economics ($\mathbb{Q}$):** `sku_price`, `pkg_cost`, and `raw_cost_lb` (`320//100`) are stored as `Rational{Int}` fibers. `net_margin_lb` is a `DerivedFiber` (`sku -> sku_price(sku) - pkg_cost(sku) - raw_cost_lb`) yielding exact fractions (`11/5`, `13/20`, `17/10`) with zero IEEE-754 floating-point drift.
 
 ---
 
@@ -30,7 +30,7 @@ Rather than storing status flags and dollar values inside mutable row objects, t
 Before any production run can allocate inventory, four `FOL` invariants must evaluate to `true` under `evaluate_with_ledger`:
 
 1. **USDA Moisture Spec:** $`\forall x \in \text{CandidateLots}.(\text{le\_max\_moisture}(\text{moisture\_pct}(x), 50/1000))`$
-2. **Allergen Sanitation Gate:** $\forall l \in \text{AssignedLines}.(\text{line\_qa}(l) = \text{AllergenCleared})$
+2. **Allergen Sanitation Gate:** $`\forall l \in \text{AssignedLines}.(\text{line\_qa}(l) = \text{AllergenCleared})`$
 3. **1-to-1 Line Routing Bijection:** `bijective_formula(:route_line, :ActiveOrders, :ClearedLines)`
 4. **Unique QA Supervisor Assignment:** $`\forall o \in \text{ActiveOrders}.(\exists! \text{sup} \in \text{QASupervisors}.(\text{order\_sup}(o) = \text{sup}))`$
 
