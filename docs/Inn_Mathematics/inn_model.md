@@ -79,7 +79,7 @@ Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`
 
   $$\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}$$
 
-* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ( $\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$ ) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ( $\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$ ) across the property.
+* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ( $\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$ ) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ($`\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert`$) across the property.
 * **Discrete Stays Over In-Place Mutation:** Stays are immutable mathematical intervals. If a guest extends their stay, it is never handled by stretching an existing slice—it is a discrete new booking $[e, e_{\text{new}})$ that must independently satisfy every FOL rule.
 
 ### How the Mathematical Universe Stacks Together
@@ -100,7 +100,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
 ![Inn Universe Context Map and Logical Boundary Gates](diagrams/inn_boundaries.png)
 
-* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($`\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})`$) crossed with $\mathcal{I}_H$. It prices both room stays ( $R_j \neq \emptyset$ ) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays (`$\Sigma_{\mathrm{price}} \times_H \Sigma$`) for yield and discount-leakage analysis:
+* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($`\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})`$) crossed with $\mathcal{I}_H$. It prices both room stays ( $R_j \neq \emptyset$ ) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ($`\Sigma_{\mathrm{price}} \times_H \Sigma`$) for yield and discount-leakage analysis:
 
 ![Federated Pricing Universe and Sheaf Overlay](diagrams/pricing_overlay.png)
 
@@ -126,7 +126,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 Because the `Inn` unifies temporal utilization, stratified transactions, asset amenity sets, and role-based labor valuation ($w : S_{\text{role}} \to \mathbb{R}_{\ge 0}$) in one cache-resident structure, financial and engineering reports emerge as pure read-only folds (`cata`) with zero extra database tables:
 
 * **Accrual P&L & Deferred Revenue:** Half-open stay intervals prorate earned revenue ($\lvert W_{\text{stay}} \cap [T_1, T_2) \rvert / \lvert W_{\text{stay}} \rvert$) versus unearned liability automatically, alongside standalone ancillary sales from $T_{\text{ancillary}}$.
-* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals (`$\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}$`) without exposing individual wages.
+* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ($`\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}`$) without exposing individual wages.
 * **Asset Remaining Useful Life (RUL):** Folding `:Booked` room-nights since an asset's installation token in $T_{\text{purchases}}$ measures true service life against design life—predicting mattress or HVAC replacements before failures occur.
 * **Bounded Memory & Spatio-Temporal Aggregation ($\oplus$ and $\otimes$):** Partitioning operations into discrete fiscal epochs ($H_1 \sqcup H_2 \sqcup \dots \sqcup H_n$) keeps at most a trailing year in active RAM (~2 MB), while Tier 3 glues adjacent epochs ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) across matching boundary seams or combines multiple properties ($\Sigma_A \oplus \Sigma_B$) on demand for multi-year RUL and portfolio P&L reports.
 
