@@ -14,9 +14,8 @@ $$
     * $U_{\mathrm{amen}}^{\mathrm{fixed}}$: Permanent room fixtures (`Beds`, `Bath`, `Kitchen`, `Access`, `Tech`) equipping `RoomType`.
     * $U_{\mathrm{amen}}^{\mathrm{purch}}$: Purchasable room add-ons (e.g., `:RollawayBed`, `:Crib`, `:PetFee`) and standalone hotel offerings (e.g., `:SpaPass`, `:ParkingPass`, `:BreakfastVoucher`).
 
-  * **Room Base Space ($U_R$, unit `:Rooms`) & Local Fibers:**
-    * **RoomType Product ($\kappa : U_R \to \mathrm{RoomType}$):** Each room type $\tau$ is a Cartesian product of finite subsets drawn from $U_{\mathrm{amen}}^{\mathrm{fixed}}$: 
-    $$\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)$$
+  * **Room Base Space ($`U_R`$, unit `:Rooms`) & Local Fibers:**
+    * **RoomType Product ($\kappa : U_R \to \mathrm{RoomType}$):** Each room type $\tau$ is a Cartesian product of finite subsets drawn from $U_{\mathrm{amen}}^{\mathrm{fixed}}$: $`\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)`$
       * **Derived Sleeping Capacity:** $\mathrm{sleepCap}(r) = \sum_{b \in \mathrm{Beds}_{\kappa(r)}} \mathrm{cap}(\mathrm{kind}(b))$
       * **Derived Bed Breakdown:** $\mathrm{beds}(r) = \{ k \mapsto \lvert \{b \in \mathrm{Beds}_{\kappa(r)} \mid \mathrm{kind}(b) = k\} \rvert \}$
     * **Room Operational Fiber ($\sigma : U_R \to S_{\mathrm{room}}$):** Maps every room to its physical readiness state: $S_{\mathrm{room}} = \{ \mathrm{:Ready}, \mathrm{:CheckedIn}, \mathrm{:DueOut}, \mathrm{:Dirty} \}$
@@ -41,7 +40,7 @@ $$
   * **Room-Bound Pricing ($`R_j \neq \emptyset`$):** Prices room subsets $R_j \subseteq U_R$ bundled with fixed or purchasable amenities $M_j \subseteq U_{\mathrm{amen}}$.
   * **Direct Hotel Sales Pricing ($R_j = \emptyset$):** Prices standalone purchasable amenities $(\emptyset, M_j)$ with $M_j \subseteq U_{\mathrm{amen}}^{\mathrm{purch}}$ across $I_k$.
 
-* **RoomPartition ($\mathcal{P}_R : H \to \mathrm{Part}_3(U_R)$):** Piecewise-constant step function (`Mac Lane & Moerdijk, 1992`) mapping elementary slices $I_k \subset H$ to $(A(t), B(t), O(t))$ (`Available`, `Booked`, `OutOfOrder`):
+* **RoomPartition ($`\mathcal{P}_R : H \to \mathrm{Part}_3(U_R)`$):** Piecewise-constant step function (`Mac Lane & Moerdijk, 1992`) mapping elementary slices $I_k \subset H$ to $(A(t), B(t), O(t))$ (`Available`, `Booked`, `OutOfOrder`):
 
 $$
 \forall t \in H,\quad A(t) \sqcup B(t) \sqcup O(t) = U_R
@@ -63,8 +62,7 @@ $$
 \forall t \in H,\quad S_{\mathrm{on}}(t) \sqcup S_{\mathrm{off}}(t) \sqcup S_{\mathrm{vac}}(t) = U_S
 $$
 
-  * **Operational Labor Cost over $`[T_1, T_2)`$:** 
-  $$\mathrm{Cost}_{\mathrm{ops}}([T_1, T_2)) = \sum_{I_k \subseteq [T_1, T_2)} (e_k - s_k) \sum_{e \in S_{\mathrm{on}}(I_k)} w(\rho(e))$$
+  * **Operational Labor Cost over $`[T_1, T_2)`$:** $`\mathrm{Cost}_{\mathrm{ops}}([T_1, T_2)) = \sum_{I_k \subseteq [T_1, T_2)} (e_k - s_k) \sum_{e \in S_{\mathrm{on}}(I_k)} w(\rho(e))`$
 
 * **Stratified TransactionSet ($\mathcal{T}$):** Separates discrete financial, ancillary, and asset events from continuous temporal slices:
 
