@@ -46,7 +46,7 @@ Next, we cross our set partitions with a discrete, totally ordered timeline $(T,
   $$\mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}$$
 
 
-Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$ ) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ($[10, 15)$ ) and an incoming guest checking in on day $15$ ($[15, 18)$ ) meet cleanly at $t = 15$ with zero overlap.
+Using half-open topology ( $s \in [s, e)$ and $e \notin [s, e)$ ) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ( $[10, 15)$ ) and an incoming guest checking in on day $15$ ( $[15, 18)$ ) meet cleanly at $t = 15$ with zero overlap.
 
 ![Timeline Chiseling and Set-Intersection Availability](diagrams/timeline_chiseling.png)
 
@@ -73,13 +73,13 @@ Implication does not manufacture new data—it uncovers relationships already la
 \tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)
 ```
 
-Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
+Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$ —no separate integer columns needed.
 
 * **Commercial Holds & Ancillary Purchases Without Partition Bloat:** We keep `RoomPartition` strictly 3-way ($A \sqcup B \sqcup O = U_R$). Commercial status lives in a stratified `TransactionSet` ($\mathcal{T} = T_{\mathrm{bookings}} \sqcup T_{\mathrm{ancillary}} \sqcup T_{\mathrm{maintenance}} \sqcup T_{\mathrm{purchases}} \sqcup T_{\mathrm{payroll}}$) owned by the `Inn`. Membership in `:Booked` implies an active hold backed by a booking transaction, while $T_{\mathrm{ancillary}}$ captures both room-associated add-ons ($\mathrm{room\_opt} = \{r\} \implies \exists g,\, (g, W, r) \in \alpha$) and standalone hotel sales ($\mathrm{room\_opt} = \emptyset$):
 
   $$\forall t \in H,\quad B(t) = \bigcup_{\mathrm{tx} \in T_{\mathrm{bookings}}^{\mathrm{active}}(t)} \mathrm{tx}.S_{\mathrm{rooms}}$$
 
-* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ($\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ($\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$) across the property.
+* **Payer vs. Occupant Separation:** `T_bookings` records who paid (allowing one corporate payer to fund five rooms), while `GuestPartition` ( $\mathcal{P}_G : H \to \mathrm{Part}_4(U_G)$ ) tracks individual room occupants assigned at check-in—preserving an exact 1-to-1 bijection ( $\lvert B(t) \rvert = \lvert G_{\mathrm{res}}(t) \rvert + \lvert G_{\mathrm{in}}(t) \rvert$ ) across the property.
 * **Discrete Stays Over In-Place Mutation:** Stays are immutable mathematical intervals. If a guest extends their stay, it is never handled by stretching an existing slice—it is a discrete new booking $[e, e_{\text{new}})$ that must independently satisfy every FOL rule.
 
 ### How the Mathematical Universe Stacks Together
@@ -89,7 +89,7 @@ Putting these pieces side by side reveals a strict **three-tier fiber-bundle hie
 ![Inn Domain Mathematical Universe](diagrams/inn_mathematical_universe.png)
 
 * **Tier 1 — Subgrade Base Spaces, Temporal Horizon & Local Fibers (`Phase 1`):** At the bottom sit our pairwise-disjoint base universes—physical rooms ($U_R$), guests ($U_G$), opaque staff identifiers ($U_S$), and stratified amenities ($U_{\text{amen}}^{\text{fixed}} \sqcup U_{\text{amen}}^{\text{purch}}$)—alongside the discrete timeline horizon $H = [t_{\min}, t_{\max})$ generating $\mathcal{I}_H$. Each local fiber sits directly beneath the base set it equips: `RoomType` products ($\kappa$) and operational readiness states ($\sigma$) attach straight to $U_R$, while role, clearance, and budgetary rate fibers ($\rho, \text{auth}, w$) attach straight to $U_S$.
-* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\mathrm{price}}$) and stratified `TransactionSet` ($\mathcal{T}$).
+* **Tier 2 — Temporal Partitions, Federated Pricing & Stratified Transactions:** Crossing $\mathcal{I}_H$ across the base universes produces piecewise-constant temporal partitions (`RoomPartition`, `GuestPartition`, `StaffPartition`) alongside our federated `PricingUniverse` ($\mathcal{P}_{\mathrm{price}}$) and stratified `TransactionSet` ( $\mathcal{T}$ ).
 * **Tier 3 — Composite `Inn` Aggregate ($\Sigma$), Sheaf Overlay & Spatio-Temporal Monoids ($\oplus, \otimes$):** At the top, the `Inn` aggregate binds these structures through First-Order Logic boundary implications and our room–guest bijection $\alpha$, overlays pricing slices for yield analysis without polluting core operations, merges multiple properties spatially via pullback ($\Sigma_A \oplus \Sigma_B$), and glues bounded fiscal epochs temporally ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) so live memory stays capped while any multi-year combination can be assembled on demand.
 
 ---
@@ -100,7 +100,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
 ![Inn Universe Context Map and Logical Boundary Gates](diagrams/inn_boundaries.png)
 
-* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$) crossed with $\mathcal{I}_H$. It prices both room stays ($R_j \neq \emptyset$) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ($\Sigma_{\mathrm{price}} \times_H \Sigma$) for yield and discount-leakage analysis:
+* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ( $\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$ ) crossed with $\mathcal{I}_H$. It prices both room stays ( $R_j \neq \emptyset$ ) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays ( $\Sigma_{\mathrm{price}} \times_H \Sigma$ ) for yield and discount-leakage analysis:
 
 ![Federated Pricing Universe and Sheaf Overlay](diagrams/pricing_overlay.png)
 
@@ -108,7 +108,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
   $$\mathrm{check\_in}(g, r, e, t) \implies r \in B(t) \land g \in G_{\mathrm{res}}(t) \land \sigma(r) = \mathrm{:Ready}$$
 
-* **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ($\mathcal{P}_S : H \to \text{Part}_3(U_S)$) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
+* **Privacy-by-Design Staff & Training Gates (HR Boundary — `Gate 3`):** `StaffPartition` ( $\mathcal{P}_S : H \to \text{Part}_3(U_S)$ ) schedules opaque employee IDs across `:OnDuty`, `:OffDuty`, and `:Vacation`—keeping private PII, SSNs, and individual salaries locked inside external HR/Payroll systems. Operational actions verify shift attendance and role clearances ($\rho(e)$, $\text{auth}(e)$) via FOL implication, including co-signing supervision for trainees:
    
   $$\rho(e) = \mathrm{Training} \implies \left(\mathrm{exec}(a, e, m, t) \iff e, m \in S_{\mathrm{on}}(t) \land c_a \in \mathrm{auth}(m)\right)$$
 
@@ -126,7 +126,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 Because the `Inn` unifies temporal utilization, stratified transactions, asset amenity sets, and role-based labor valuation ($w : S_{\text{role}} \to \mathbb{R}_{\ge 0}$) in one cache-resident structure, financial and engineering reports emerge as pure read-only folds (`cata`) with zero extra database tables:
 
 * **Accrual P&L & Deferred Revenue:** Half-open stay intervals prorate earned revenue ($\lvert W_{\text{stay}} \cap [T_1, T_2) \rvert / \lvert W_{\text{stay}} \rvert$) versus unearned liability automatically, alongside standalone ancillary sales from $T_{\text{ancillary}}$.
-* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ($\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}$ ) without exposing individual wages.
+* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ( $\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}$ ) without exposing individual wages.
 * **Asset Remaining Useful Life (RUL):** Folding `:Booked` room-nights since an asset's installation token in $T_{\text{purchases}}$ measures true service life against design life—predicting mattress or HVAC replacements before failures occur.
 * **Bounded Memory & Spatio-Temporal Aggregation ($\oplus$ and $\otimes$):** Partitioning operations into discrete fiscal epochs ($H_1 \sqcup H_2 \sqcup \dots \sqcup H_n$) keeps at most a trailing year in active RAM (~2 MB), while Tier 3 glues adjacent epochs ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) across matching boundary seams or combines multiple properties ($\Sigma_A \oplus \Sigma_B$) on demand for multi-year RUL and portfolio P&L reports.
 
