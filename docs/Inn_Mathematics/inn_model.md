@@ -100,7 +100,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 
 ![Inn Universe Context Map and Logical Boundary Gates](diagrams/inn_boundaries.png)
 
-* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles (`$\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})$`) crossed with $\mathcal{I}_H$. It prices both room stays ( $R_j \neq \emptyset$ ) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays (`$\Sigma_{\mathrm{price}} \times_H \Sigma$`) for yield and discount-leakage analysis:
+* **Federated Pricing Universe & Sheaf Overlay (Gate 1A):** Rather than cluttering `RoomPartition` with seasonal rack rates, pricing lives in its own independent universe as a product partition over room subsets and amenity bundles ($`\Omega_{\mathrm{price}} \subseteq \mathcal{P}(U_R) \times \mathcal{P}(U_{\mathrm{amen}})`$) crossed with $\mathcal{I}_H$. It prices both room stays ( $R_j \neq \emptyset$ ) and standalone direct hotel sales ($R_j = \emptyset$), supplying quoted-rate witnesses at booking time while overlaying rate slices onto occupied stays (`$\Sigma_{\mathrm{price}} \times_H \Sigma$`) for yield and discount-leakage analysis:
 
 ![Federated Pricing Universe and Sheaf Overlay](diagrams/pricing_overlay.png)
 
