@@ -46,7 +46,7 @@ Next, we cross our set partitions with a discrete, totally ordered timeline $(T,
   $$\mathcal{I}_H = \{ [s, e) \subset T \mid t_{\min} \le s < e \le t_{\max} \}$$
 
 
-Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ($[10, 15)$) and an incoming guest checking in on day $15$ ($[15, 18)$) meet cleanly at $t = 15$ with zero overlap.
+Using half-open topology ($s \in [s, e)$ and $e \notin [s, e)$ ) eliminates off-by-one boundary bugs completely: a guest checking out on day $15$ ($[10, 15)$ ) and an incoming guest checking in on day $15$ ($[15, 18)$ ) meet cleanly at $t = 15$ with zero overlap.
 
 ![Timeline Chiseling and Set-Intersection Availability](diagrams/timeline_chiseling.png)
 
@@ -70,7 +70,7 @@ Implication does not manufacture new data—it uncovers relationships already la
 
 
 ```math
-\(\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)\)
+\tau = (\mathrm{Beds}_\tau, \mathrm{Bath}_\tau, \mathrm{Kitchen}_\tau, \mathrm{Access}_\tau, \mathrm{Tech}_\tau)
 ```
 
 Where $\mathrm{Beds}_\tau$ is a set of discrete bed instances (`:King`, `:Queen`, `:Twin`, `:SofaBed`). Both the exact bed breakdown (`1 × King`, `1 × SofaBed`) and maximum sleeping capacity derive directly via cardinality and summation over $\mathrm{Beds}_{\kappa(r)}$—no separate integer columns needed.
@@ -126,7 +126,7 @@ A real inn does not exist in a vacuum—it interacts with pricing engines, house
 Because the `Inn` unifies temporal utilization, stratified transactions, asset amenity sets, and role-based labor valuation ($w : S_{\text{role}} \to \mathbb{R}_{\ge 0}$) in one cache-resident structure, financial and engineering reports emerge as pure read-only folds (`cata`) with zero extra database tables:
 
 * **Accrual P&L & Deferred Revenue:** Half-open stay intervals prorate earned revenue ($\lvert W_{\text{stay}} \cap [T_1, T_2) \rvert / \lvert W_{\text{stay}} \rvert$) versus unearned liability automatically, alongside standalone ancillary sales from $T_{\text{ancillary}}$.
-* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ($\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}$) without exposing individual wages.
+* **Three-Way Labor Variance:** Folding `:OnDuty` slices over $w(\rho(e))$ yields planned and attended labor costs, reconciling directly against external Payroll actuals ($\Delta = \text{Cost}_{\text{actual}} - \text{Cost}_{\text{attended}}$ ) without exposing individual wages.
 * **Asset Remaining Useful Life (RUL):** Folding `:Booked` room-nights since an asset's installation token in $T_{\text{purchases}}$ measures true service life against design life—predicting mattress or HVAC replacements before failures occur.
 * **Bounded Memory & Spatio-Temporal Aggregation ($\oplus$ and $\otimes$):** Partitioning operations into discrete fiscal epochs ($H_1 \sqcup H_2 \sqcup \dots \sqcup H_n$) keeps at most a trailing year in active RAM (~2 MB), while Tier 3 glues adjacent epochs ($\Sigma_{H_1} \otimes \Sigma_{H_2}$) across matching boundary seams or combines multiple properties ($\Sigma_A \oplus \Sigma_B$) on demand for multi-year RUL and portfolio P&L reports.
 
