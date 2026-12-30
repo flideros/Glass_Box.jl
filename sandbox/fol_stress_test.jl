@@ -8,8 +8,8 @@
 
 using Dates
 
-include(joinpath(@__DIR__, "..", "src", "GlassBox.jl"))
-using .GlassBox
+include(joinpath(@__DIR__, "..", "src", "Glass_Box.jl"))
+using .Glass_Box
 
 println("\n================================================================================")
 println("   GLASS_BOX FIRST-ORDER LOGIC (FOL) AST, LAWS & COUNTEREXAMPLE STRESS TEST")

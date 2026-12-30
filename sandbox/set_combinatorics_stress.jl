@@ -3,8 +3,8 @@
 # Exercises all 4x4 trait dispatch combinations and heterogeneous Int/String maps
 # ==============================================================================
 
-include(joinpath(@__DIR__, "..", "src", "GlassBox.jl"))
-using .GlassBox
+include(joinpath(@__DIR__, "..", "src", "Glass_Box.jl"))
+using .Glass_Box
 
 println("\n================================================================================")
 println("   GLASS_BOX SET COMBINATORICS MATRIX & CROSS-TYPE (INT / STRING) STRESS TEST")

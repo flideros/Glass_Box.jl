@@ -3,7 +3,7 @@
 **Source Script:** `sandbox/nut_packaging_demo.jl`  
 **Diagram:** 
 
-![Elk Grove Causal DAG & Three-Track Railroad](/home/frank/Documents/Projects/Glass_Box/docs/diagrams/elk_grove_causal_dag.png)
+![Elk Grove Causal DAG & Three-Track Railroad](/docs/diagrams/elk_grove_causal_dag.png)
   
 **Subgrade Primitives Exercised:** `BitCivicSet`, `CompositeCivicSet`, `ConstantFiber` $\to$ `IndexedFiber` promotion, `DerivedFiber`, `pair_fibers`, `civic_preimage`, `FOL` (`∀`, `∃!`, `bijective_formula`), `Rational{Int}` ($\mathbb{Q}$) exact margins, variadic `combine_results`, `and_then`, `ActiveLedger`, `lineage_trail`, and `export_ndjson` / `import_ndjson`.
 

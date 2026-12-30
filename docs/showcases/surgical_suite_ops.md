@@ -1,7 +1,7 @@
 # Showcase 2: Regional Surgical Suite & Anesthesiology Shift Operations
 
 **Source Script:** `sandbox/medical_surgical_showcase.jl`  
-![Surgical Suite Causal DAG & Three-Track Railroad](/home/frank/Documents/Projects/Glass_Box/docs/diagrams/surgical_suite_lineage.png)  
+![Surgical Suite Causal DAG & Three-Track Railroad](/docs/diagrams/surgical_suite_lineage.png)  
 **Subgrade Primitives Exercised:** `BitCivicSet`, `FiniteCivicSet`, `PredicateSet`, `InfiniteGeneratorSet`, `CompositeCivicSet`, `ConstantFiber` $\to$ `IndexedFiber` promotion, `DictFiber`, `DerivedFiber`, `compose_fibers`, `pair_fibers`, `PiecewiseFiber`, `RestrictedFiber`, `has_fiber_key`, `FOL` (`∀`, `∃!`, `bijective_formula`), single- and multi-variable counterexamples, variadic `combine_results`, `lineage_trail`, and `export_ndjson` / `import_ndjson`.
 
 ---

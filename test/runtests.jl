@@ -6,8 +6,8 @@ using Test
 using Dates
 using JSON
 
-include(joinpath(@__DIR__, "..", "src", "GlassBox.jl"))
-using .GlassBox
+include(joinpath(@__DIR__, "..", "src", "Glass_Box.jl"))
+using .Glass_Box
 
 @testset "Glass_Box Symbolic Domain Kernel" begin
     include("subgrade_tests.jl")

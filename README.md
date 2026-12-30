@@ -50,8 +50,8 @@ julia --project=. sandbox/fol_stress_test.jl
 ## Minimal Example
 
 ```julia
-include("src/GlassBox.jl")
-using .GlassBox
+include("src/Glass_Box.jl")
+using .Glass_Box
 
 ledger = ActiveLedger(:ShiftAudit)
 t0 = record!(ledger; source=:BoundaryGate, operation=:init, signage="U_Rooms = {R101, R102}")
@@ -101,7 +101,7 @@ println(lineage_trail(ledger, res.token_id))
 Glass_Box/
 ├─ Project.toml
 ├─ src/
-│  ├─ GlassBox.jl                # Module wrapper
+│  ├─ Glass_Box.jl                # Module wrapper
 │  └─ subgrade/
 │     ├─ Provenance.jl           # Causal DAG & railroad
 │     ├─ CivicSet.jl             # ZFC sets & traits
