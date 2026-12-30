@@ -128,7 +128,8 @@ Glass_Box/
 
 ## Roadmap
 
-* **Phase 1: Subgrade** *(Complete)* — `Provenance.jl`, `CivicSet.jl`, `CivicFiber.jl`, `FOL.jl` (`208 / 208` tests).
-* **Phase 2: Structural Fill** *(Next)* — Discrete half-open interval algebra (`Interval.jl`), exhaustive disjoint partitions (`Partition.jl`), multisets (`Bags.jl`), and executable algebraic structures (`Categories.jl`).
-* **Phase 3: Reinforcement** — Catamorphism (`cata`) reporting folds, provenance semiring polynomial projections, and transactional recovery pipelines.
-* **Phase 4: Domain Algebras** — Closed operational algebras (beginning with the Inn / Hospitality model in `docs/Inn_Mathematics/`).
+* **Phase 1: Subgrade** *(Complete — `v0.1.0`)* — Establish an immutable, domain-agnostic foundation of sets, external attribute projections, two-valued first-order logic, and causal provenance so every state change must prove its validity before committing (`208 / 208` tests).
+* **Phase 2: Structural Fill** *(Next)* — Build law-checked abstract algebraic structures (semigroups, monoids, groups, rings, etc.), higher-order constructions (bags, quotients, intervals, partitions, etc.), and clean compositional rules on top of the Subgrade.
+* **Phase 3: Reinforcement** — Establish abstract expression trees and deterministic tree traversals (`cata` folds, transformations, and rewrites) over algebraic structures to evaluate calculations, audit provenance polynomials, and execute structured state transitions.
+* **Phase 4: Domain Algebras** — Ground formal mathematics from foundational papers and textbooks into executable algebras, cross-referencing them directly into complete domain models starting with the Hospitality / Inn specification (`docs/Inn_Mathematics/`).
+* **Phase 5: UI, System Boundaries & Automated Testing** — Drive user interfaces directly from kernel formulas, connect external systems (payments, HR/payroll, persistent storage) through strict boundary gates, and run automated chaos and agent harnesses that test invariants and learn from counterexamples.
