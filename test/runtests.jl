@@ -11,4 +11,5 @@ using .Glass_Box
 
 @testset "Glass_Box Symbolic Domain Kernel" begin
     include("subgrade_tests.jl")
+    include("fill_tests.jl")
 end

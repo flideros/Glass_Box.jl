@@ -11,4 +11,7 @@ include("subgrade/CivicSet.jl")
 include("subgrade/CivicFiber.jl")
 include("subgrade/FOL.jl")
 
+# Phase 2: Structural Fill
+include("fill/Interval.jl")
+
 end # module Glass_Box

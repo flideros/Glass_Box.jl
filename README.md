@@ -8,9 +8,9 @@ Every state transition must pass its formal logical invariants before committing
 
 ---
 
-## Current Milestone: `Phase 1 — Subgrade` (`208 / 208` Passing Tests)
+## Current Milestone: `Phase 2 — Structural Fill (In Progress)` (`304 / 304` Passing Tests)
 
-`Phase 1: Subgrade` is self-contained, domain-agnostic, and ready to use as an open foundation for custom domain models, formal methods exploration, or higher-order mathematical extensions (`Phase 2: Structural Fill` and beyond).
+`Phase 1: Subgrade` (`208 / 208` tests) is complete and frozen at `v0.1.0`. `Phase 2: Structural Fill` (`96 / 96` tests so far) is actively layering law-checked mathematical structures directly on top of the Subgrade.
 
 ### Core Modules (`src/subgrade/`)
 
@@ -21,11 +21,17 @@ Every state transition must pass its formal logical invariants before committing
 | **`CivicFiber.jl`** | External attribute projections (`AbstractCivicFiber{B, V}`) keeping base elements immutable: `ConstantFiber` (with copy-on-write auto-promotion), `IndexedFiber`, `DictFiber`, `DerivedFiber`, `PiecewiseFiber`, and `RestrictedFiber`. |
 | **`FOL.jl`**        | Two-valued First-Order Logic AST (`true` / `false`, no `NULL` drift) providing symbolic notation rendering (`render`), dependency introspection (`free_vars`), capture-avoiding α-renaming `substitute`, bounded quantifiers (`∀`, `∃`, single-pass `∃!`), and recursive single- and multi-variable counterexample extraction (`find_counterexample`). |
 
+### Structural Fill Modules (`src/fill/`)
+
+| Module            | Role |
+| :--- | :---------------- |
+| **`Interval.jl`**    | *(Complete — `96` tests)* — Order-topological intervals (`HalfOpenInterval`, `ClosedInterval`, `OpenInterval`, `LeftOpenInterval`, unbounded rays), canonical `IntervalSet` Boolean algebra, Cartesian `IntervalBox`, and Allen's 13 temporal relations (`13 × 13` composition table). |
+
 ---
 
 ## Quickstart
 
-Clone the repository and run the verification suite (`208` unit, boundary, and adversarial tests) from the project root:
+Clone the repository and run the verification suite (`304` unit, boundary, and adversarial tests) from the project root:
 
 ```bash
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -43,6 +49,10 @@ julia --project=. sandbox/medical_surgical_showcase.jl
 julia --project=. sandbox/set_combinatorics_stress.jl
 julia --project=. sandbox/fiber_stress_test.jl
 julia --project=. sandbox/fol_stress_test.jl
+
+# Structural Fill Showcases & Stress Benchmarks
+julia --project=. sandbox/interval_scheduling_showcase.jl
+julia --project=. sandbox/interval_stress_test.jl
 ```
 
 ---
@@ -79,14 +89,19 @@ println(lineage_trail(ledger, res.token_id))
 
 ## Documentation Index (`docs/`)
 
-### Subgrade Architecture & API
+### Subgrade Architecture & API (`Phase 1`)
 * **[Subgrade Architecture & Scaling Contracts](docs/subgrade_architecture.md)** — Core invariants, practical sizing bounds, and upstream contracts for building higher-order layers on top of Phase 1.
 * **[Subgrade API Reference](docs/subgrade_api_reference.md)** — One-page index of all exported types and functions across `Provenance.jl`, `CivicSet.jl`, `CivicFiber.jl`, and `FOL.jl`.
+
+### Structural Fill Architecture & API (`Phase 2`)
+* **[Structural Fill Architecture Blueprint](docs/structural_fill_architecture.md)** — Order/quotient constructions, discrete topology, multisets, algebraic hierarchy, categories, and boundary composition.
+* **[Structural Fill API Reference](docs/structural_fill_api_reference.md)** — Index of exported types, traits, and operations across `src/fill/`.
 
 ### Showcases & Stress Benchmarks
 * **[Elk Grove Nut Sorting & QA Kernel](docs/showcases/elk_grove_nut_kernel.md)** — Exact `Rational{Int}` (`ℚ`) unit economics, sanitation fiber promotion, silo-reserve warnings, and USDA moisture violation witnesses.
 * **[Regional Surgical Suite & Shift Operations](docs/showcases/surgical_suite_ops.md)** — Multi-universe `CompositeCivicSet` + `PiecewiseFiber` routing, bijective room proofs, `∃!` anesthesiologist checks, single- and multi-variable counterexamples, and 8-step causal lineage trees.
 * **[Subgrade Stress Benchmarks](docs/showcases/subgrade_stress_notes.md)** — `5 × 5` set trait matrix (`100` operator paths), 6-fiber promotion stress tests, and 16-connective `FOL` substitution & counterexample verification.
+* **[Temporal Interval & Provenance Ledger Showcase](docs/showcases/interval_scheduling.md)** — Half-open horizon carving, Allen `:meets` / `:overlaps` checks, exact $\mathbb{Q}$ proration, diamond DAG lineage, and `10,000`-slice stress benchmarks (`Interval.jl`).
 
 ### Target Domain Blueprint (`Phase 2–4`: Hospitality / Inn Model)
 * **[Inn Mathematical Foundations](docs/Inn_Mathematics/inn_mathematics.md)** — The 13 abstract algebra, topological, categorical, and logical structures motivating the higher-order layers.
@@ -101,12 +116,14 @@ println(lineage_trail(ledger, res.token_id))
 Glass_Box/
 ├─ Project.toml
 ├─ src/
-│  ├─ Glass_Box.jl                # Module wrapper
-│  └─ subgrade/
-│     ├─ Provenance.jl           # Causal DAG & railroad
-│     ├─ CivicSet.jl             # ZFC sets & traits
-│     ├─ CivicFiber.jl           # External fibers
-│     └─ FOL.jl                  # Two-valued FOL AST
+│  ├─ Glass_Box.jl               # Module wrapper
+│  ├─ subgrade/
+│  │  ├─ Provenance.jl           # Causal DAG & railroad
+│  │  ├─ CivicSet.jl             # ZFC sets & traits
+│  │  ├─ CivicFiber.jl           # External fibers
+│  │  └─ FOL.jl                  # Two-valued FOL AST
+│  └─ fill/
+│     └─ Interval.jl             # Order topology, IntervalSet & Allen algebra
 ├─ test/
 │  ├─ runtests.jl
 │  └─ subgrade_tests.jl          # 208 tests
