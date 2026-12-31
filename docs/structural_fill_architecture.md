@@ -1,5 +1,7 @@
 # Phase 2: Structural Fill Architecture (`Abstract Algebras & Higher-Order Constructions`)
 
+![Source File Layout & Module Dependency Map](diagrams/module_dependency_map.png)
+
 **Phase 2: Structural Fill** places engineered structural layers—law-checked algebraic structures, order and quotient constructions, discrete intervals, multisets, categories, and boundary gluing rules—directly over the graded **Phase 1 Subgrade** (`CivicSet`, `CivicFiber`, `FOL`, `Provenance`). Every object and algebraic structure must pass its `FOL.jl` spec before use, stay immutable and extensional under load, and log a causal provenance token for each operation.
 
 ---
@@ -20,6 +22,8 @@ Structures that organize elements of an `AbstractCivicSet` before introducing bi
 ## 2. Discrete Topology, Intervals & Multisets (`Bags`)
 
 Higher-order set constructions for time windows, schedules, inventory counts, and boundary gluing:
+
+![Generic Type Hierarchy (<: AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
 
 | Structure / Object | Mathematical Definition | Core Operations & `FOL` Laws |
 | :--- | :--- | :--- |

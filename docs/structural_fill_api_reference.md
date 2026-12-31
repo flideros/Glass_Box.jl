@@ -4,6 +4,8 @@ One-page index of exported types, traits, constructors, and operations across `s
 
 ---
 
+![Generic Type Hierarchy (<: AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
+
 ## 1. `src/fill/Interval.jl` — Order Topology, Interval Sets & Allen Algebra
 
 ### Domain Topology Traits & Endpoint Hygiene
