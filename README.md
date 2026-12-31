@@ -1,6 +1,6 @@
-# Glass_Box
+# Glass_Box.jl
 
-*Glass_Box* is a symbolic domain kernel written in Julia built on the premise that operational systems should be constructed directly as **executable mathematical structures**—not assembled from mutable database rows, scattered validation checks, and bolted-on audit logs.
+*Glass_Box.jl* is a symbolic domain kernel written in Julia built on the premise that operational systems should be constructed directly as **executable mathematical structures**—not assembled from mutable database rows, scattered validation checks, and bolted-on audit logs.
 
 It starts with a basic foundation of sets (`CivicSet`), external attributes (`CivicFiber`), two-valued first-order logic (`FOL`), and a causal provenance ledger. On top of that foundation, you can build law-checked algebras, intervals, and domain models where rules are enforced by structure rather than after-the-fact checks. Every state transition must pass its logical invariants before committing, logging an immutable `ProvenanceToken` with the formula checked, its parent history, and the exact counterexample if something fails.
 
