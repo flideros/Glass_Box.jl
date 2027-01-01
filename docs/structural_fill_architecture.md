@@ -73,7 +73,7 @@ How structures interact and transform states safely across boundaries:
 | **`AlgebraHomomorphism`** | Structure-preserving map $\phi : A \to B$ | Verifies $\phi(x \cdot_A y) = \phi(x) \cdot_B \phi(y)$ and $\phi(e_A) = e_B$; classifies `Monomorphism` (injective), `Epimorphism` (surjective), `Isomorphism` (bijective) |
 | **`MonoidAction` & `PartialMonoidAction`** | Action $\alpha : M \times X \to X$ (or partial $M \times X \rightharpoonup X$) | Identity ($`\alpha(e, x) = x`$), compatibility ($`\alpha(m_1 \cdot m_2, x) = \alpha(m_1, \alpha(m_2, x))`$), plus **definedness guard `FOL` preconditions** for partial transitions (`checkIn`, `placeOutOfOrder`) |
 | **`ProductAlgebra` ($A \times B$) & `Coproduct` ($A \sqcup B$)** | Component-wise product and disjoint sum of structures | Preserves algebraic laws automatically (`Monoid × Monoid -> Monoid`, `Ring × Ring -> Ring`) |
-| **`Pullback` ($A \times_C B$) & `Pushout`** | Fibered product along shared boundary projections $f : A \to C, g : B \to C$ | Enforces boundary matching ($f(a) = g(b)$) for multi-property portfolio merges ($`\Sigma_A \oplus \Sigma_B`$) and temporal epoch gluing ($`\Sigma_{H_1} \otimes \Sigma_{H_2}`$) |
+| **`Pullback` ($A \times_C B$) & `Pushout`** | Fibered product along shared boundary projections $f : A \to C, g : B \to C$ | Enforces boundary matching ($'f(a) = g(b)'$) for multi-property portfolio merges ($`\Sigma_A \oplus \Sigma_B`$) and temporal epoch gluing ($`\Sigma_{H_1} \otimes \Sigma_{H_2}`$) |
 
 ---
 
