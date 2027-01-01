@@ -2,8 +2,51 @@
 # Glass_Box — Phase 2: Structural Fill
 # Module: Interval.jl
 #
-# Order-topological intervals, canonical interval sets, Cartesian interval
-# boxes, and Allen's 13-relation temporal interval algebra over Phase 1 sets.
+# Purpose & Scope:
+#   Provides order-topological intervals (`AbstractCivicInterval{T}`), canonical
+#   sorted disjoint interval sets (`IntervalSet{T}`), N-dimensional Cartesian
+#   hyperrectangles (`IntervalBox{N, T}`), and Allen's 13-relation temporal
+#   interval algebra for the Glass_Box Symbolic Domain Kernel.
+#
+# Mathematical & Architectural Attribution:
+#   • Order Topology & Connected Convex Sets:
+#     Models intervals as order-convex subsets of a totally ordered carrier
+#     (T, ≤), distinguishing discrete step domains (`DiscreteTopology`, e.g.
+#     `Integer`, `Date`) from dense/continuous domains (`DenseTopology`, e.g.
+#     `Rational`, `Float64`, `DateTime`) via compile-time Holy Traits.
+#   • Allen's Interval Algebra:
+#     Classifies any pair of non-empty bounded intervals into one of 13 jointly
+#     exhaustive, pairwise disjoint (JEPD) temporal relations (`:before`,
+#     `:meets`, `:overlaps`, `:starts`, `:during`, `:finishes`, `:equals`, plus
+#     converses) and computes exact 13 × 13 relational transitivity (`allen_compose`).
+#   • Subgrade Integration (`CivicSet`, `CivicFiber`, `FOL`, `Provenance`):
+#     Subtypes `AbstractCivicSet{T}` so `FOL.jl` quantifiers iterate discrete
+#     intervals while blocking infinite enumeration over dense intervals and
+#     unbounded rays, and emits `CivicResult` tokens (`Valid` / `Violation`)
+#     for every checked constructor and Boolean set-algebra combinator.
+#
+# Generic Representations & Extension Points:
+#   1. `HalfOpenInterval{T}`     [[s, e) — primary timeline & partition slice]
+#   2. `ClosedInterval{T}`       [[s, e] — inclusive bounds & tolerances]
+#   3. `OpenInterval{T}`         [(s, e) — strict interior bounds]
+#   4. `LeftOpenInterval{T}`     [(s, e] — lookback / trailing windows]
+#   5. `LeftRayInterval{T}`      [(-∞, e) / (-∞, e] — unbounded lower ray]
+#   6. `RightRayInterval{T}`     [[s, +∞) / (s, +∞) — unbounded upper ray]
+#   7. `IntervalSet{T}`          [Canonical sorted disjoint coalesced union]
+#   8. `IntervalBox{N, T}`       [N-dimensional Cartesian box I₁ × ⋯ × Iₙ]
+#   • Custom Ordered Types `T`: Any ordered type defining `<`, `<=`, `==`,
+#     `hash`, and `-` works automatically; overload `domain_topology(::Type{T})`
+#     and `atomic_step(::Type{T})` to opt into `DiscreteTopology`.
+#
+# Architectural Design Invariants & Boundary Contracts:
+#   1. Canonical Half-Open Seams & Maximal Coalescing: `IntervalSet{T}` maintains
+#      strictly sorted, non-overlapping, non-touching slices, automatically
+#      merging adjacent `:meets` seams (`[a, m) ⊔ [m, b) = [a, b)`).
+#   2. Endpoint Hygiene & Overflow Safety: Rejects `NaN` endpoints (`Violation`),
+#      normalizes IEEE-754 `-0.0` to `+0.0` for consistent `==` and `hash`, and
+#      guards `typemax(T)` boundaries before stepping discrete endpoints.
+#   3. Zero-Allocation Proration (`fold_slices`): Folds values across canonical
+#      slices without expanding discrete points or losing rational precision.
 #
 # Mathematical References:
 #   - Allen, J. F. (1983). "Maintaining Knowledge about Temporal Intervals."

@@ -10,9 +10,9 @@ The codebase is built in layers, like civil site work from the ground up. After 
 
 ---
 
-## Current Milestone: `Phase 2 — Structural Fill (In Progress)` (`304 / 304` Passing Tests)
+## Current Milestone: `Phase 2 — Structural Fill (In Progress)` (`375 / 375` Passing Tests)
 
-`Phase 1: Subgrade` (`208 / 208` tests) is complete and frozen at `v0.1.0`. `Phase 2: Structural Fill` (`96 / 96` tests so far) is actively layering law-checked mathematical structures directly on top of the Subgrade.
+`Phase 1: Subgrade` (`208 / 208` tests) is complete and frozen at `v0.1.0`. `Phase 2: Structural Fill` (`167 / 167` tests so far) is actively layering law-checked mathematical structures directly on top of the Subgrade.
 
 ### Core Modules (`src/subgrade/`)
 
@@ -28,6 +28,7 @@ The codebase is built in layers, like civil site work from the ground up. After 
 | Module            | Role |
 | :--- | :---------------- |
 | **`Interval.jl`**    | *(Complete — `96` tests)* — Order-topological intervals (`HalfOpenInterval`, `ClosedInterval`, `OpenInterval`, `LeftOpenInterval`, unbounded rays), canonical `IntervalSet` Boolean algebra, Cartesian `IntervalBox`, and Allen's 13 temporal relations (`13 × 13` composition table). |
+| **`Bags.jl`**        | *(Complete — `71` tests)* — Semiring-valued multisets (`AbstractCivicBag{T, M}`, `CivicBag{T, M}`) with zero eviction, `BagMultiplicityFiber`, commutative monoid (`+`) & distributive lattice (`∪`, `∩`) algebra, bottleneck kit quotients (`max_kits`), and Petri-net `fire_transition`. |
 
 ---
 
@@ -55,6 +56,8 @@ julia --project=. sandbox/fol_stress_test.jl
 # Structural Fill Showcases & Stress Benchmarks
 julia --project=. sandbox/interval_scheduling_showcase.jl
 julia --project=. sandbox/interval_stress_test.jl
+julia --project=. sandbox/bags_showcase.jl
+julia --project=. sandbox/bags_stress_test.jl
 ```
 
 ---
@@ -126,6 +129,7 @@ Glass_Box/
 │  │  └─ FOL.jl                        # Two-valued FOL AST
 │  └─ fill/
 │     └─ Interval.jl                   # Order topology, IntervalSet & Allen algebra
+│     └─ Bags.jl                       # Semiring-valued multisets & Petri transitions
 ├─ test/
 │  ├─ runtests.jl
 │  ├─ subgrade_tests.jl                # 208 tests (Phase 1)
@@ -134,10 +138,12 @@ Glass_Box/
 │  ├─ nut_packaging_demo.jl            # Nut sorting & ℚ margins
 │  ├─ medical_surgical_showcase.jl     # Surgical suite DAG
 │  ├─ interval_scheduling_showcase.jl  # Horizon carving & diamond DAG
+│  ├─ bags_showcase.jl                 # Battery drift, Inn runway & Petri DAG
 │  ├─ set_combinatorics_stress.jl      # 5×5 set matrix
 │  ├─ fiber_stress_test.jl             # 6-fiber stress test
 │  ├─ fol_stress_test.jl               # FOL & witness stress
-│  └─ interval_stress_test.jl          # Allen 13×13 & 10k-slice stress
+│  ├─ interval_stress_test.jl          # Allen 13×13 & 10k-slice stress
+│  └─ bags_stress_test.jl  
 └─ docs/
    ├─ subgrade_architecture.md         # Phase 1 architecture & bounds
    ├─ subgrade_api_reference.md        # Phase 1 API reference
@@ -148,13 +154,12 @@ Glass_Box/
    └─ Inn_Mathematics/                 # Phase 2–4 blueprint
 ```
 
-
 ---
 
 ## Roadmap
 
 * **Phase 1: Subgrade** *(Complete — `v0.1.0`)* — Establish an immutable, domain-agnostic foundation of sets, external attribute projections, two-valued first-order logic, and causal provenance so every state change must prove its validity before committing (`208 / 208` tests).
-* **Phase 2: Structural Fill** *(Under Construction - 96 tests passed)* — Build law-checked abstract algebraic structures (semigroups, monoids, groups, rings, etc.), higher-order constructions (bags, quotients, intervals, partitions, etc.), and clean compositional rules on top of the Subgrade.
+* **Phase 2: Structural Fill** *(Under Construction - 167 tests passed)* — Build law-checked abstract algebraic structures (semigroups, monoids, groups, rings, etc.), higher-order constructions (bags, quotients, intervals, partitions, etc.), and clean compositional rules on top of the Subgrade.
 * **Phase 3: Reinforcement** — Establish abstract expression trees and deterministic tree traversals (`cata` folds, transformations, and rewrites) over algebraic structures to evaluate calculations, audit provenance polynomials, and execute structured state transitions.
 * **Phase 4: Domain Algebras** — Ground formal mathematics from foundational papers and textbooks into executable algebras, cross-referencing them directly into complete domain models starting with the Hospitality / Inn specification (`docs/Inn_Mathematics/`).
 * **Phase 5: UI, System Boundaries & Automated Testing** — Drive user interfaces directly from kernel formulas, connect external systems (payments, HR/payroll, persistent storage) through strict boundary gates, and run automated chaos and agent harnesses that test invariants and learn from counterexamples.

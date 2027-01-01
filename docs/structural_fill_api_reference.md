@@ -4,7 +4,7 @@ One-page index of exported types, traits, constructors, and operations across `s
 
 ---
 
-![Generic Type Hierarchy (<: AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
+![Generic Type Hierarchy (AbstractCivicBag{T, M} & AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
 
 ## 1. `src/fill/Interval.jl` — Order Topology, Interval Sets & Allen Algebra
 
@@ -92,3 +92,43 @@ One-page index of exported types, traits, constructors, and operations across `s
 | **`common_refinement`** | `common_refinement(A, B)::IntervalSet{T}` | Finest shared slice grid obtained by splitting at all boundary points of `A` and `B`. |
 | **`IntervalBox{N, T}`** | `IntervalBox(axes...; label="")` | `<: AbstractCivicSet{NTuple{N, T}}`. $N$-dimensional Cartesian hyperrectangle $I_1 \times \dots \times I_N$. |
 | **`box_intersect`** | `box_intersect(A, B)::IntervalBox{N, T}` | Component-wise hyperrectangle intersection. |
+
+---
+
+## 2. `src/fill/Bags.jl` — Semiring-Valued Multisets, Lattice & Petri Transitions
+
+### Generic Types, External Projections & Extension Points
+
+| Symbol | Signature / Type | Role |
+| :--- | :--- | :--- |
+| **`AbstractCivicBag{T, M}`** | `abstract type AbstractCivicBag{T, M} end` | Peer abstract root for multisets over carrier `T` with multiplicities in an ordered additive monoid/semiring `M`. |
+| **`CivicBag{T, M}`** | `<: AbstractCivicBag{T, M}` | Canonical sparse multiset pairing a synchronized `FiniteCivicSet{T}` support with `Dict{T, M}` counts (strictly evicting `zero(M)`). |
+| **`BagMultiplicityFiber{T, M}`** | `<: AbstractCivicFiber{T, M}` | External total projection $x \mapsto m_B(x)$ returning `zero(M)` outside `supp(B)` (`fiber_eval` hook for `FOL.jl`). |
+| **Custom Bag Subtypes** | `support(B)`, `multiplicity(B, x)`, `IsFinite(B)`, `IsCountable(B)` | Minimal extension contract for custom bag representations to inherit all lattice, fold, quotient, and transition ops. |
+| **Custom Number Types `M`** | `zero`, `iszero`, `+`, `-`, `*`, `==`, `hash`, `<` (`fld` optional) | Any user-defined struct works automatically as a multiplicity or scalar without subtyping `Base.Number`. |
+
+---
+
+### Constructors, Introspection & Pure Multiset Algebra
+
+| Function / Operator | Signature | Behavior & Laws |
+| :--- | :--- | :--- |
+| **`CivicBag` / `empty_bag`** | `CivicBag(pairs_or_items; label="")`, `empty_bag(T, M=Int)` | Accumulates duplicate positive entries, normalizes `-0.0`, evicts zeros, and rejects `NaN` or $m < 0$. |
+| **`support` / `multiplicity_fiber`** | `support(B)`, `multiplicity_fiber(B)` | Returns the positive `FiniteCivicSet{T}` support and external `BagMultiplicityFiber{T, M}`. |
+| **`multiplicity` / `count`** | `multiplicity(B, x)`, `count(x, B)` | Per-element count $m_B(x)$ (`zero(M)` if absent or mismatched type). |
+| **`cardinality`** | `cardinality(B)::M` | Total multiplicity $\sum_{x \in \mathrm{supp}(B)} m_B(x)$ across the bag. |
+| **`A + B` / `A ∪ B` / `A ∩ B` / `setdiff`** | `+(A, B)`, `union(A, B)`, `intersect(A, B)`, `setdiff(A, B)` | Commutative monoid sum (`+`), join semilattice (`max`), meet semilattice (`min`), and truncated monus ($\max(0, a - b)$). |
+| **`k * B` / `B * k`** | `*(k, B)`, `*(B, k)` | Left/right scalar scaling (`R = typeof(k * zero(M))`); `0 * B == empty_bag(T, R)`. |
+| **`is_subbag`** | `is_subbag(A, B)::Bool` | Subbag partial order $A \sqsubseteq B \iff \forall x \in \mathrm{supp}(A).\; m_A(x) \le m_B(x)$. |
+| **`bag_fold` / `filter_bag`** | `bag_fold(f, B; op=+, init)`, `filter_bag(p, B)` | Universal free commutative monoid fold $\sum m_B(x) \cdot f(x)$ and predicate restriction. |
+| **`max_kits`** | `max_kits(stock, recipe)` | Bottleneck capacity $\min_{x \in \mathrm{supp}(\text{recipe})} \text{stock}[x] / \text{recipe}[x]$ (`fld` when applicable, exact `/` otherwise). |
+
+---
+
+### Provenance-Tracked Combinators & Petri Transitions (`-> CivicResult`)
+
+| Function | Signature | Behavior & Provenance |
+| :--- | :--- | :--- |
+| **`civic_bag`** | `civic_bag(items; label="", ledger=NullLedger(), parents=[])` | Checked constructor returning `Valid(B, tok)` or `Violation(:NegativeMultiplicity, ...)`. |
+| **`bag_sum` / `bag_union` / `bag_intersect` / `bag_diff` / `bag_scale`** | `bag_*(A, B; ledger, parents, note)` | Emits `Valid` or `Violation(:NegativeScalar)` with canonical signage and causal parent links. |
+| **`fire_transition`** | `fire_transition(stock, pre, post; ledger, parents, note)` | Executes $\text{stock}' = (\text{stock} \setminus \text{pre}) + \text{post}$ iff `is_subbag(pre, stock)`; halts with `Violation(:InsufficientBagResource)` and deterministic deficit witness if short. |

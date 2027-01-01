@@ -23,13 +23,13 @@ Structures that organize elements of an `AbstractCivicSet` before introducing bi
 
 Higher-order set constructions for time windows, schedules, inventory counts, and boundary gluing:
 
-![Generic Type Hierarchy (<: AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
+![Generic Type Hierarchy (AbstractCivicBag{T, M} & AbstractCivicSet{T})](diagrams/civicset_type_hierarchy.png)
 
 | Structure / Object | Mathematical Definition | Core Operations & `FOL` Laws |
 | :--- | :--- | :--- |
 | **`HalfOpenInterval{T}`** | $[s, e) = \{ x \in T \mid s \le x < e \}$ over totally ordered $(T, \le)$ | `isempty`, `length` / `measure`, `in`, `intersect` ($[s_1, e_1) \cap [s_2, e_2)$), `split_at(I, m)` ($[s, m) \sqcup [m, e)$), `coalesce`, and all **13 Allen Interval Relations** (`before`, `meets`, `overlaps`, `during`, `starts`, `finishes`, `equals`, plus converses) |
 | **`IntervalSet{T}`** | Canonical sorted union of disjoint, non-adjacent `HalfOpenInterval{T}`s | Closed under `union`, `intersect`, `setdiff`, `complement` within horizon $H = [t_{\min}, t_{\max})$ |
-| **`CivicBag{T}` (Multiset)** | Support `AbstractCivicSet{T}` + multiplicity fiber $m : U \to \mathbb{Z}_{\ge 0}$ | Multiset `sum` ($m_1 + m_2$), `union` ($\max(m_1, m_2)$), `intersect` ($\min(m_1, m_2)$), `diff` ($\max(0, m_1 - m_2)$), `cardinality` ($\sum m(x)$), `subbag` |
+| **`CivicBag{T, M}`** *(Multiset)* | Support `FiniteCivicSet{T}` + external `BagMultiplicityFiber{T, M}` ($m : T \to M$, zero-evicting; `<: AbstractCivicBag{T, M}`) | Multiset `sum` ($m_1 + m_2$), `union` ($\max(m_1, m_2)$), `intersect` ($\min(m_1, m_2)$), `setdiff` ($\max(0, m_1 - m_2)$), scalar scaling ($k \cdot B$), `cardinality` ($\sum m(x)$), `is_subbag`, `bag_fold`, `max_kits`, and Petri-net `fire_transition` |
 | **`PiecewiseSheaf{I, V}`** | Step function mapping `IntervalSet` slices to `PartitionSet` or `CivicFiber` values | Automatic boundary splitting at event timestamps, adjacent slice coalescing on extensional equality, and **sheaf gluing / intersection** ($\bigcap_{I_k \subseteq W} F(I_k)$) |
 
 ---
@@ -79,8 +79,8 @@ How structures interact and transform states safely across boundaries:
 
 ## Module Breakdown (`src/fill/`)
 
-1. **`src/fill/Interval.jl`** — `HalfOpenInterval`, `IntervalSet`, and all 13 Allen Interval Relations.
-2. **`src/fill/Bags.jl`** — `CivicBag` multiset algebra (`+`, `∪`, `∩`, `\`, subbag, multiplicity fibers).
+1. **`src/fill/Interval.jl` `[Live]`** — `HalfOpenInterval`, `IntervalSet`, `IntervalBox`, and all 13 Allen Interval Relations.
+2. **`src/fill/Bags.jl` `[Live]`** — `AbstractCivicBag{T, M}`, `CivicBag{T, M}` semiring-valued multiset algebra (`+`, `∪`, `∩`, `setdiff`, `is_subbag`, `max_kits`), `BagMultiplicityFiber`, and Petri-net `fire_transition`.
 3. **`src/fill/OrderAndQuotient.jl`** — `EquivalenceRelation`, `QuotientSet`, `PartitionSet`, `Poset`, and `Lattice`.
 4. **`src/fill/Algebra.jl`** — `Magma`, `Semigroup`, `Monoid`, `CommutativeMonoid`, `Group`, `AbelianGroup`, `Semiring`, `Ring`, `Field`, `AlgebraHomomorphism`, `ProductAlgebra`, and `QuotientAlgebra`.
 5. **`src/fill/Categories.jl`** — `FiniteCategory`, `Functor`, and `NaturalTransformation`.
