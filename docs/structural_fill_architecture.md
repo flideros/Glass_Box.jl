@@ -29,7 +29,7 @@ Higher-order set constructions for time windows, schedules, inventory counts, an
 | :--- | :--- | :--- |
 | **`HalfOpenInterval{T}`** | $[s, e) = \{ x \in T \mid s \le x < e \}$ over totally ordered $(T, \le)$ | `isempty`, `length` / `measure`, `in`, `intersect` ($`[s_1, e_1) \cap [s_2, e_2)`$), `split_at(I, m)` ($`[s, m) \sqcup [m, e)`$), `coalesce`, and all **13 Allen Interval Relations** (`before`, `meets`, `overlaps`, `during`, `starts`, `finishes`, `equals`, plus converses) |
 | **`IntervalSet{T}`** | Canonical sorted union of disjoint, non-adjacent `HalfOpenInterval{T}`s | Closed under `union`, `intersect`, `setdiff`, `complement` within horizon $H = [t_{\min}, t_{\max})$ |
-| **`CivicBag{T, M}`** *(Multiset)* | Support `FiniteCivicSet{T}` + external `BagMultiplicityFiber{T, M}` ($m : T \to M$, zero-evicting; `<: AbstractCivicBag{T, M}`) | Multiset `sum` ($`m_1 + m_2`$), `union` ($`\max(m_1, m_2)`$), `intersect` ($`\min(m_1, m_2)`$), `setdiff` ($`\max(0, m_1 - m_2)$), scalar scaling ($k \cdot B`$), `cardinality` ($\sum m(x)$), `is_subbag`, `bag_fold`, `max_kits`, and Petri-net `fire_transition` |
+| **`CivicBag{T, M}`** *(Multiset)* | Support `FiniteCivicSet{T}` + external `BagMultiplicityFiber{T, M}` ($m : T \to M$, zero-evicting; `<: AbstractCivicBag{T, M}`) | Multiset `sum` ($`m_1 + m_2`$), `union` ($`\max(m_1, m_2)`$), `intersect` ($`\min(m_1, m_2)`$), `setdiff` ($`\max(0, m_1 - m_2)$), scalar scaling ($k \cdot B`$), `cardinality` ($`\sum m(x)`$), `is_subbag`, `bag_fold`, `max_kits`, and Petri-net `fire_transition` |
 | **`PiecewiseSheaf{I, V}`** | Step function mapping `IntervalSet` slices to `PartitionSet` or `CivicFiber` values | Automatic boundary splitting at event timestamps, adjacent slice coalescing on extensional equality, and **sheaf gluing / intersection** ($`\bigcap_{I_k \subseteq W} F(I_k)`$) |
 
 ---
@@ -71,7 +71,7 @@ How structures interact and transform states safely across boundaries:
 | Compositional Construct | Mathematical Definition | Core Operations & `FOL` Laws |
 | :--- | :--- | :--- |
 | **`AlgebraHomomorphism`** | Structure-preserving map $\phi : A \to B$ | Verifies $\phi(x \cdot_A y) = \phi(x) \cdot_B \phi(y)$ and $\phi(e_A) = e_B$; classifies `Monomorphism` (injective), `Epimorphism` (surjective), `Isomorphism` (bijective) |
-| **`MonoidAction` & `PartialMonoidAction`** | Action $\alpha : M \times X \to X$ (or partial $M \times X \rightharpoonup X$) | Identity ($`\alpha(e, x) = x`$), compatibility ($\alpha(m_1 \cdot m_2, x) = \alpha(m_1, \alpha(m_2, x))$), plus **definedness guard `FOL` preconditions** for partial transitions (`checkIn`, `placeOutOfOrder`) |
+| **`MonoidAction` & `PartialMonoidAction`** | Action $\alpha : M \times X \to X$ (or partial $M \times X \rightharpoonup X$) | Identity ($`\alpha(e, x) = x`$), compatibility ($`\alpha(m_1 \cdot m_2, x) = \alpha(m_1, \alpha(m_2, x))`$), plus **definedness guard `FOL` preconditions** for partial transitions (`checkIn`, `placeOutOfOrder`) |
 | **`ProductAlgebra` ($A \times B$) & `Coproduct` ($A \sqcup B$)** | Component-wise product and disjoint sum of structures | Preserves algebraic laws automatically (`Monoid × Monoid -> Monoid`, `Ring × Ring -> Ring`) |
 | **`Pullback` ($A \times_C B$) & `Pushout`** | Fibered product along shared boundary projections $f : A \to C, g : B \to C$ | Enforces boundary matching ($f(a) = g(b)$) for multi-property portfolio merges ($`\Sigma_A \oplus \Sigma_B`$) and temporal epoch gluing ($`\Sigma_{H_1} \otimes \Sigma_{H_2}`$) |
 
