@@ -159,6 +159,8 @@ Glass_Box/
 
 ## Roadmap
 
+![Five-Layer Concentric Kernel & F-Algebra Architecture](docs/diagrams/axiom_dependency_graph.png)
+
 * **Phase 1: Subgrade** *(Complete — `v0.1.0`)* — Establish an immutable, domain-agnostic foundation of sets, external attribute projections, two-valued first-order logic, and causal provenance so every state change must prove its validity before committing (`208 / 208` tests).
 * **Phase 2: Structural Fill** *(Under Construction - 167 tests passed)* — Build law-checked abstract algebraic structures (semigroups, monoids, groups, rings, etc.), higher-order constructions (bags, quotients, intervals, partitions, etc.), and clean compositional rules on top of the Subgrade.
 * **Phase 3: Reinforcement** — Establish abstract expression trees and deterministic tree traversals (`cata` folds, transformations, and rewrites) over algebraic structures to evaluate calculations, audit provenance polynomials, and execute structured state transitions.

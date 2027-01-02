@@ -2,6 +2,8 @@
 
 ![Source File Layout & Module Dependency Map](diagrams/module_dependency_map.png)
 
+![Five-Layer Concentric Kernel & F-Algebra Architecture](docs/diagrams/axiom_dependency_graph.png)
+
 **Phase 2: Structural Fill** places engineered structural layers—law-checked algebraic structures, order and quotient constructions, discrete intervals, multisets, categories, and boundary gluing rules—directly over the graded **Phase 1 Subgrade** (`CivicSet`, `CivicFiber`, `FOL`, `Provenance`). Every object and algebraic structure must pass its `FOL.jl` spec before use, stay immutable and extensional under load, and log a causal provenance token for each operation.
 
 ---
