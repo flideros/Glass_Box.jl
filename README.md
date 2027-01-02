@@ -107,6 +107,7 @@ println(lineage_trail(ledger, res.token_id))
 * **[Regional Surgical Suite & Shift Operations](docs/showcases/surgical_suite_ops.md)** — Multi-universe `CompositeCivicSet` + `PiecewiseFiber` routing, bijective room proofs, `∃!` anesthesiologist checks, single- and multi-variable counterexamples, and 8-step causal lineage trees.
 * **[Subgrade Stress Benchmarks](docs/showcases/subgrade_stress_notes.md)** — `5 × 5` set trait matrix (`100` operator paths), 6-fiber promotion stress tests, and 16-connective `FOL` substitution & counterexample verification.
 * **[Temporal Interval & Provenance Ledger Showcase](docs/showcases/interval_scheduling.md)** — Half-open horizon carving, Allen `:meets` / `:overlaps` checks, exact $\mathbb{Q}$ proration, diamond DAG lineage, and `10,000`-slice stress benchmarks (`Interval.jl`).
+* **[Multiset & Subgrade Integration Showcase](docs/showcases/bags_showcase.md)** — Battery `1//3`-box drift conservation, inn consumable rates & `FOL` shortfall witnesses, Petri-net room turnover `print_ledger` lineage, and prime-factorization `GCD`/`LCM` lattices (`Bags.jl`).
 
 ### Target Domain Blueprint (`Phase 2–4`: Hospitality / Inn Model)
 * **[Inn Mathematical Foundations](docs/Inn_Mathematics/inn_mathematics.md)** — The 13 abstract algebra, topological, categorical, and logical structures motivating the higher-order layers.
